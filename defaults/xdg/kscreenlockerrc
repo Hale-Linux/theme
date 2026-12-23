@@ -7,6 +7,12 @@ LockOnResume=true
 RequirePassword=true
 LockOnStart=false
 
+[Greeter]
+WallpaperPlugin=org.halelinux.wallpaper
+
+[Greeter][Wallpaper][org.halelinux.wallpaper][General]
+ShowState=false
+
 [Greeter][LnF][General]
 alwaysShowClock=true
 hideClockWhenIdle=false

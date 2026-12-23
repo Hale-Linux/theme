@@ -16,7 +16,11 @@ XftSubPixel=none
 activeFont=Inter,10.5,-1,5,500,0,0,0,0,0,0,0,0,0,0,1
 
 [Icons]
-Theme=breeze-dark
+Theme=Hale-dark
+
+[Sounds]
+Theme=Hale
+Enable=true
 
 [KDE]
 LookAndFeelPackage=org.halelinux.gece.desktop
