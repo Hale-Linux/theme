@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/Hale-Linux/theme/tools/qml"
 	"github.com/Hale-Linux/theme/tools/scheme"
 	"github.com/Hale-Linux/theme/tools/style"
 	"github.com/Hale-Linux/theme/tools/tokens"
@@ -41,6 +42,17 @@ func run(out, globals string) error {
 	}
 	for name, data := range style.Files(schemes[0]) {
 		files["share/plasma/desktoptheme/hale/"+name] = data
+	}
+	js, err := qml.Tokens(tokens.Raw())
+	if err != nil {
+		return err
+	}
+	for _, dir := range []string{
+		"shells/org.halelinux.desktop/contents/hale",
+		"look-and-feel/org.halelinux.gece.desktop/contents/splash",
+		"look-and-feel/org.halelinux.gunduz.desktop/contents/splash",
+	} {
+		files["share/plasma/"+dir+"/tokens.js"] = js
 	}
 	for name, data := range files {
 		if err := write(filepath.Join(out, filepath.FromSlash(name)), data); err != nil {
