@@ -27,9 +27,17 @@ PlasmoidItem {
                 Layout.maximumWidth: 380
                 Layout.fillHeight: true
             }
-            Frames {
+            ColumnLayout {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
+                Frames {
+                    Layout.fillWidth: true
+                }
+                Lock {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    clip: true
+                }
             }
         }
     }

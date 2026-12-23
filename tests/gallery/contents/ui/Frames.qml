@@ -8,7 +8,7 @@ import org.kde.plasma.extras as Extras
 ColumnLayout {
     spacing: 48
     Repeater {
-        model: ["dialogs/background", "widgets/tooltip", "widgets/background", "widgets/translucentbackground"]
+        model: ["dialogs/background", "widgets/tooltip"]
         KSvg.FrameSvgItem {
             id: sheet
             required property string modelData

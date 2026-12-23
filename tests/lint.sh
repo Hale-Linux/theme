@@ -1,0 +1,27 @@
+#!/bin/bash
+# Checks the QML files, package descriptions, SVG and INI files of the build.
+#
+# qmllint must know Plasma, so it runs inside a tree that has it. HALE_RUN is the command that enters
+# such a tree and HALE_ROOT the place of this repository in there; without them the tools of this
+# computer are used. Example on the build machine:
+#
+#	HALE_RUN="bash /content/scripts/in-root.sh /content/ram/root -b $PWD:/src -b /content/w/desktop-tools:/t" HALE_ROOT=/src make check
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+long=$(find . -path ./build -prune -o -type f \( -name '*.qml' -o -name '*.js' -o -name '*.go' -o -name '*.sh' \) -print |
+    while read -r file; do lines=$(wc -l < "$file"); ((lines <= 500)) || echo "$file has $lines lines, 500 are allowed"; done)
+[[ -z $long ]] || { echo "$long" >&2; exit 1; }
+
+run=${HALE_RUN:-} root=${HALE_ROOT:-$PWD}
+lint=$($run bash -c 'for p in /t/usr/lib64/qt6/bin/qmllint /t/usr/bin/qmllint-qt6 /usr/lib64/qt6/bin/qmllint /usr/lib/qt6/bin/qmllint; do [ -x $p ] && echo $p && break; done; true')
+if [[ -z $lint ]]; then
+    echo "qmllint is missing: the QML files were NOT checked" >&2
+    [[ ${HALE_LINT:-} == optional ]] && exit 0
+    exit 1
+fi
+mapfile -t files < <(cd build/root && find . -name '*.qml' | sort | sed "s|^\.|$root/build/root|")
+# What the greeters, the splash and Plasma hand over at run time cannot be known here.
+$run env LD_LIBRARY_PATH=/t/usr/lib64 "$lint" -I /usr/lib64/qt6/qml --max-warnings 0 --unqualified disable \
+    --import disable --missing-property disable --missing-type disable --unresolved-type disable "${files[@]}"
+echo "qml: ${#files[@]} files, fine"
