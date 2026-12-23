@@ -21,6 +21,7 @@ build: generate
 	cp -r shell/. $(SHELL_PACKAGE)/
 	@# Plasma looks for update scripts only below the shell's own name.
 	ln -s ../../org.kde.plasma.desktop/contents/updates $(SHELL_PACKAGE)/contents/updates
+	install -d $(SHARE)/kwin/tabbox/hale && cp -r switcher/. $(SHARE)/kwin/tabbox/hale/
 	install -D -m644 defaults/environment.d/60-hale.conf $(OUT)/usr/lib/environment.d/60-hale.conf
 	install -D -m644 defaults/plasma-env/00-hale.sh $(OUT)/etc/xdg/plasma-workspace/env/00-hale.sh
 

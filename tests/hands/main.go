@@ -198,9 +198,15 @@ func (c *client) act(args []string) (int, error) {
 		}
 		time.Sleep(time.Duration(n) * time.Millisecond)
 		return 2, nil
-	case "key":
+	case "key", "hold", "release":
 		if len(args) < 2 || keys[args[1]] == 0 {
-			return 0, errors.New("key needs one of the known names")
+			return 0, errors.New(args[0] + " needs one of the known names")
+		}
+		switch args[0] {
+		case "hold":
+			return 2, c.send(c.device, keysym, words(keys[args[1]], 1))
+		case "release":
+			return 2, c.send(c.device, keysym, words(keys[args[1]], 0))
 		}
 		return 2, press(keysym, keys[args[1]])
 	case "type":
@@ -223,7 +229,7 @@ func (c *client) act(args []string) (int, error) {
 
 func main() {
 	if len(os.Args) < 2 {
-		fmt.Fprintln(os.Stderr, "usage: hands {move X Y | click | rightclick | down | up | scroll N | wait MS | key NAME | type TEXT}...")
+		fmt.Fprintln(os.Stderr, "usage: hands {move X Y | click | rightclick | down | up | scroll N | wait MS | {key | hold | release} NAME | type TEXT}...")
 		os.Exit(64)
 	}
 	if err := run(os.Args[1:]); err != nil {

@@ -1,0 +1,13 @@
+{
+    "KPackageStructure": "KWin/WindowSwitcher",
+    "KPlugin": {
+        "Authors": [{ "Name": "Hale" }],
+        "Description": "Open windows standing on one line",
+        "Description[tr]": "Açık pencereler tek çizginin üstünde",
+        "Id": "hale",
+        "Name": "Hale",
+        "Version": "1.0"
+    },
+    "X-Plasma-API": "declarativeappletscript",
+    "X-Plasma-MainScript": "ui/main.qml"
+}

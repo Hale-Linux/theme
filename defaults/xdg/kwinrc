@@ -10,6 +10,10 @@ TouchBorderActivate=9
 LayoutName=hale
 HighlightWindows=false
 
+[TabBoxAlternative]
+LayoutName=hale
+HighlightWindows=false
+
 [Windows]
 ElectricBorderMaximize=true
 ElectricBorderTiling=true
