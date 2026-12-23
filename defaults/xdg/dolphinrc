@@ -10,7 +10,11 @@ MenuBar=Disabled
 ToolBarsMovable=Disabled
 
 [DetailsMode]
-PreviewSize=22
+ExpandableFolders=false
+IconSize=22
+PreviewSize=32
+LeftPadding=0
+RightPadding=0
 
 [ContextMenu]
 ShowSortBy=false

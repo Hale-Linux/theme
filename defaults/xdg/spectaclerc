@@ -1,0 +1,4 @@
+# Print Screen: draw a frame, and the picture is ready to be pasted.
+[General]
+clipboardGroup=PostScreenshotCopyImage
+launchAction=TakeRectangularScreenshot

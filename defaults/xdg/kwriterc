@@ -1,0 +1,21 @@
+# KWrite is a place for notes: running text in the font of the desktop, nothing in the margin. How its
+# window looks the first time is in the skeleton of new accounts, .local/share/kwrite.
+[General]
+Show Menu Bar=false
+Show Url Nav Bar=false
+
+[KTextEditor Renderer]
+Text Font=Inter,12,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+Line Height Multiplier=1.35
+
+[KTextEditor View]
+Auto Brackets=false
+Auto Completion=false
+Dynamic Word Wrap Indicators=0
+Line Modification=false
+Line Numbers=false
+Scroll Bar MiniMap=false
+Show Scrollbars=1
+Show Statusbar Input Mode=false
+Show Statusbar Tab Settings=false
+Statusbar Line Column Compact Mode=false

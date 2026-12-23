@@ -1,0 +1,6 @@
+[General]
+ThumbnailActions=ShowSelectionButtonOnly
+
+[MainWindow]
+MenuBar=Disabled
+ToolBarsMovable=Disabled
