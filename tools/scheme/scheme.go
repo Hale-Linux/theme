@@ -84,8 +84,8 @@ func visited(m tokens.Mood, paper tokens.Color) tokens.Color {
 // the selection of the drafts; the Plasma style, which has its own shapes, thins it out.
 func selection(m tokens.Mood, paper tokens.Color) Set {
 	back := paper
-	for t := 0.0; t <= 1; t += 0.01 {
-		c := tokens.Mix(paper, m.Bronze, t)
+	for t := range 101 {
+		c := tokens.Mix(paper, m.Bronze, float64(t)/100)
 		if tokens.Contrast(c, m.Text) < TextContrast+0.15 {
 			break
 		}
@@ -102,8 +102,8 @@ func selection(m tokens.Mood, paper tokens.Color) Set {
 
 // Readable moves c towards ink until it reaches the wanted contrast on paper.
 func Readable(c, paper, ink tokens.Color, want float64) tokens.Color {
-	for t := 0.0; t < 1; t += 0.05 {
-		if m := tokens.Mix(c, ink, t); tokens.Contrast(m, paper) >= want {
+	for t := range 20 {
+		if m := tokens.Mix(c, ink, float64(t)/20); tokens.Contrast(m, paper) >= want {
 			return m
 		}
 	}
@@ -172,11 +172,13 @@ func (s Set) lines() string {
 // of a window in the background steps back.
 func (s Scheme) effects() string {
 	return fmt.Sprintf(`[ColorEffects:Disabled]
+ChangeSelectionColor=false
 Color=%s
 ColorAmount=0
 ColorEffect=0
 ContrastAmount=0.55
 ContrastEffect=1
+Enable=true
 IntensityAmount=0
 IntensityEffect=0
 
