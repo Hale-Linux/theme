@@ -1,0 +1,9 @@
+# Sheets are opaque: nothing is blurred or tinted behind them, which also spares the graphics card.
+[AdaptiveTransparency]
+enabled=false
+
+[BlurBehindEffect]
+enabled=false
+
+[ContrastEffect]
+enabled=false

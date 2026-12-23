@@ -15,6 +15,7 @@ build: generate
 		d=$(SHARE)/plasma/look-and-feel/org.halelinux.$$m.desktop; \
 		install -d $$d && cp -r lookandfeel/common/. lookandfeel/$$m/. $$d/ || exit 1; \
 	done
+	install -m644 style/metadata.json style/plasmarc $(SHARE)/plasma/desktoptheme/hale/
 	install -D -m644 defaults/environment.d/60-hale.conf $(OUT)/usr/lib/environment.d/60-hale.conf
 	install -D -m644 defaults/plasma-env/00-hale.sh $(OUT)/etc/xdg/plasma-workspace/env/00-hale.sh
 

@@ -56,6 +56,8 @@ func build(m, night tokens.Mood) Scheme {
 	if m.Panel.Luminance() > 0.5 {
 		s.Window.Alternate = tokens.Mix(m.Panel, m.Hover, 0.35)
 	}
+	// Nothing in KDE marks a tip with a decoration; the Plasma style finds the colour of the ring there.
+	s.Tooltip.Hover = m.Ring
 	s.HeaderInactive = s.Header
 	s.HeaderInactive.Text = m.Text3
 	s.HeaderInactive.Active = m.Text2

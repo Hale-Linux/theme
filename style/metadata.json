@@ -1,0 +1,15 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Hale"
+            }
+        ],
+        "Description": "Sheets with a hairline, lines that carry weight; the colours come from the colour scheme",
+        "Description[tr]": "İnce kenarlı sayfalar, ağırlığıyla konuşan çizgiler; renkler renk düzeninden gelir",
+        "Id": "hale",
+        "Name": "Hale",
+        "Version": "1.0"
+    },
+    "X-Plasma-API": "5.0"
+}

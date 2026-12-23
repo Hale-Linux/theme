@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 
 	"github.com/Hale-Linux/theme/tools/scheme"
+	"github.com/Hale-Linux/theme/tools/style"
 	"github.com/Hale-Linux/theme/tools/tokens"
 )
 
@@ -34,8 +35,12 @@ func run(out, globals string) error {
 		return err
 	}
 	files := map[string][]byte{}
-	for _, s := range scheme.Both(t) {
+	schemes := scheme.Both(t)
+	for _, s := range schemes {
 		files["share/color-schemes/"+s.ID+".colors"] = s.File()
+	}
+	for name, data := range style.Files(schemes[0]) {
+		files["share/plasma/desktoptheme/hale/"+name] = data
 	}
 	for name, data := range files {
 		if err := write(filepath.Join(out, filepath.FromSlash(name)), data); err != nil {
@@ -43,7 +48,7 @@ func run(out, globals string) error {
 		}
 	}
 	if globals != "" {
-		return write(globals, scheme.Both(t)[0].Colors())
+		return write(globals, schemes[0].Colors())
 	}
 	return nil
 }
