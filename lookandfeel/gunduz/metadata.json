@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Hale"
+            }
+        ],
+        "Category": "",
+        "Description": "Warm white pages, dark ink and bronze",
+        "Description[tr]": "Sıcak beyaz sayfalar, koyu mürekkep ve bronz",
+        "Id": "org.halelinux.gunduz.desktop",
+        "Name": "Hale Day",
+        "Name[tr]": "Hale Gündüz",
+        "Version": "1.0"
+    },
+    "X-Plasma-APIVersion": "2"
+}

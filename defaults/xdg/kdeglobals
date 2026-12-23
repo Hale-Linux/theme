@@ -1,0 +1,49 @@
+# Hale's defaults for all KDE programs. People's own settings in ~/.config always win.
+[General]
+ColorScheme=HaleGece
+font=Inter,10.5,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+menuFont=Inter,10.5,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+toolBarFont=Inter,10.5,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+smallestReadableFont=Inter,9.75,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+fixed=JetBrains Mono,10.5,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+TerminalApplication=alacritty
+TerminalService=Alacritty.desktop
+XftAntialias=true
+XftHintStyle=hintslight
+XftSubPixel=none
+
+[WM]
+activeFont=Inter,10.5,-1,5,500,0,0,0,0,0,0,0,0,0,0,1
+
+[Icons]
+Theme=breeze-dark
+
+[KDE]
+LookAndFeelPackage=org.halelinux.gece.desktop
+DefaultDarkLookAndFeel=org.halelinux.gece.desktop
+DefaultLightLookAndFeel=org.halelinux.gunduz.desktop
+AutomaticLookAndFeel=true
+AutomaticLookAndFeelOnIdle=true
+widgetStyle=Breeze
+AnimationDurationFactor=1
+SingleClick=false
+ShowDeleteCommand=false
+ShowIconsInMenuItems=true
+ShowIconsOnPushButtons=false
+ScrollbarLeftClickNavigatesByPage=false
+
+[Toolbar style]
+ToolButtonStyle=IconOnly
+ToolButtonStyleOtherToolbars=IconOnly
+
+[KFileDialog Settings]
+Breadcrumb Navigation=true
+Show Preview=false
+Show Speedbar=true
+Show hidden files=false
+Sort directories first=true
+View Style=DetailTree
+
+[PreviewSettings]
+EnableRemoteFolderThumbnail=false
+MaximumRemoteSize=0

@@ -1,0 +1,29 @@
+# The strip has the time at the left, the field in the middle and the flow at the right:
+# notices rise above the flow.
+[Notifications]
+PopupPosition=BottomRight
+PopupTimeout=6000
+LowPriorityPopups=true
+
+[Jobs]
+InNotifications=true
+PermanentPopups=true
+
+[Applications][org.kde.spectacle]
+ShowPopupsInDndMode=true
+
+[Applications][org.kde.powerdevil]
+ShowPopupsInDndMode=true
+
+[Applications][org.kde.klipper]
+ShowInHistory=false
+
+[Applications][org.kde.drkonqi]
+ShowInHistory=false
+
+[Applications][@other]
+ShowInHistory=false
+ShowBadges=false
+
+[Services][libnotificationmanager]
+ShowInHistory=false

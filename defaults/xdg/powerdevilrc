@@ -1,0 +1,27 @@
+# On mains power the computer never goes to sleep by itself: something may be working.
+[AC][Display]
+DimDisplayWhenIdle=true
+DimDisplayIdleTimeoutSec=480
+TurnOffDisplayWhenIdle=true
+TurnOffDisplayIdleTimeoutSec=900
+TurnOffDisplayIdleTimeoutWhenLockedSec=60
+
+[AC][SuspendAndShutdown]
+AutoSuspendAction=0
+
+[AC][Performance]
+PowerProfile=balanced
+
+[Battery][Display]
+DimDisplayIdleTimeoutSec=120
+TurnOffDisplayIdleTimeoutSec=300
+TurnOffDisplayIdleTimeoutWhenLockedSec=30
+
+[Battery][SuspendAndShutdown]
+AutoSuspendIdleTimeoutSec=900
+
+[Battery][Performance]
+PowerProfile=balanced
+
+[LowBattery][Performance]
+PowerProfile=power-saver

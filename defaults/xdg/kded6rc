@@ -1,0 +1,8 @@
+[Module-donationmessage]
+autoload=false
+
+[Module-geotimezoned]
+autoload=false
+
+[Module-wpad_detector]
+autoload=false

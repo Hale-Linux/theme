@@ -1,0 +1,10 @@
+[Mouse]
+cursorTheme=Breeze_Light
+cursorSize=24
+
+[Libinput][Defaults][Touchpad]
+TapToClick=true
+TapAndDrag=true
+TapDragLock=false
+NaturalScroll=true
+DisableWhileTyping=true

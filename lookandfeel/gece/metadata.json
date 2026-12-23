@@ -1,0 +1,18 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Hale"
+            }
+        ],
+        "Category": "",
+        "Description": "Dark graphite, ivory lines and a little bronze",
+        "Description[tr]": "Koyu grafit, fildişi çizgiler ve biraz bronz",
+        "Id": "org.halelinux.gece.desktop",
+        "Name": "Hale Night",
+        "Name[tr]": "Hale Gece",
+        "Version": "1.0"
+    },
+    "X-Plasma-APIVersion": "2"
+}

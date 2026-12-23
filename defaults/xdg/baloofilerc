@@ -1,0 +1,9 @@
+# Search knows file names, kinds and dates everywhere in the home folder; it does not read contents.
+[Basic Settings]
+Indexing-Enabled=true
+
+[General]
+only basic indexing=true
+folders[$e]=$HOME
+exclude folders[$e]=$HOME/.cache/,$HOME/.local/,$HOME/.var/,$HOME/.memo/
+index hidden folders=false

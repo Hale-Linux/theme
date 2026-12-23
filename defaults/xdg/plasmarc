@@ -1,0 +1,9 @@
+[Theme]
+name=hale
+
+[PlasmaToolTips]
+Delay=700
+
+[OSD]
+Enabled=true
+kbdLayoutChangedEnabled=true

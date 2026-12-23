@@ -1,0 +1,13 @@
+# Day and night by the clock. Asking a location service would send the networks around the computer
+# to a stranger; whoever sets up the computer can put the coordinates of its time zone into
+# /etc/hale/xdg/knighttimerc ([General] Source=Location, [Location] Automatic=false, Latitude, Longitude).
+[General]
+Source=Times
+
+[Times]
+SunriseStart=07:00:00
+SunsetStart=19:00:00
+TransitionDuration=1800
+
+[Location]
+Automatic=false

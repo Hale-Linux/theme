@@ -1,0 +1,56 @@
+// Command halegen writes the parts of the theme that follow from tokens.json: colour schemes, the
+// Plasma style and the GTK colours.
+//
+//	halegen -out build/root/usr -kdeglobals build/kdeglobals.colors
+package main
+
+import (
+	"flag"
+	"fmt"
+	"os"
+	"path/filepath"
+
+	"github.com/Hale-Linux/theme/tools/scheme"
+	"github.com/Hale-Linux/theme/tools/tokens"
+)
+
+func main() {
+	out := flag.String("out", "build/usr", "directory that stands for /usr")
+	globals := flag.String("kdeglobals", "", "also write the colours of the night scheme there, without its name")
+	flag.Parse()
+	if flag.NArg() > 0 {
+		fmt.Fprintln(os.Stderr, "halegen: unexpected argument", flag.Arg(0))
+		os.Exit(64)
+	}
+	if err := run(*out, *globals); err != nil {
+		fmt.Fprintln(os.Stderr, "halegen:", err)
+		os.Exit(1)
+	}
+}
+
+func run(out, globals string) error {
+	t, err := tokens.Load()
+	if err != nil {
+		return err
+	}
+	files := map[string][]byte{}
+	for _, s := range scheme.Both(t) {
+		files["share/color-schemes/"+s.ID+".colors"] = s.File()
+	}
+	for name, data := range files {
+		if err := write(filepath.Join(out, filepath.FromSlash(name)), data); err != nil {
+			return err
+		}
+	}
+	if globals != "" {
+		return write(globals, scheme.Both(t)[0].Colors())
+	}
+	return nil
+}
+
+func write(path string, data []byte) error {
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return err
+	}
+	return os.WriteFile(path, data, 0o644)
+}

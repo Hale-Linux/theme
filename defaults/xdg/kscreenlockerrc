@@ -1,0 +1,13 @@
+[Daemon]
+Autolock=true
+Timeout=10
+Lock=true
+LockGrace=5
+LockOnResume=true
+RequirePassword=true
+LockOnStart=false
+
+[Greeter][LnF][General]
+alwaysShowClock=true
+hideClockWhenIdle=false
+showMediaControls=true

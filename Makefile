@@ -1,0 +1,36 @@
+PREFIX  ?= /usr
+DESTDIR ?=
+OUT     := build/root
+SHARE   := $(OUT)/usr/share
+
+.PHONY: build check install clean generate
+
+build: generate
+	@# The defaults: KDE's cascade needs the colours of the scheme in kdeglobals itself, because
+	@# programs that start before the session has written them (greeter, first start) read them there.
+	install -d $(SHARE)/hale/xdg
+	cp -r defaults/xdg/. $(SHARE)/hale/xdg/
+	cat build/kdeglobals.colors >> $(SHARE)/hale/xdg/kdeglobals
+	for m in gece gunduz; do \
+		d=$(SHARE)/plasma/look-and-feel/org.halelinux.$$m.desktop; \
+		install -d $$d && cp -r lookandfeel/common/. lookandfeel/$$m/. $$d/ || exit 1; \
+	done
+	install -D -m644 defaults/environment.d/60-hale.conf $(OUT)/usr/lib/environment.d/60-hale.conf
+	install -D -m644 defaults/plasma-env/00-hale.sh $(OUT)/etc/xdg/plasma-workspace/env/00-hale.sh
+
+generate:
+	rm -rf $(OUT)
+	go run ./tools/halegen -out $(OUT)/usr -kdeglobals build/kdeglobals.colors
+
+check:
+	@test -z "$$(gofmt -l tools)" || { echo "gofmt:"; gofmt -l tools; exit 1; }
+	go vet ./...
+	go test ./...
+
+install: build
+	install -d $(DESTDIR)$(PREFIX) $(DESTDIR)/etc
+	cp -r $(OUT)/usr/. $(DESTDIR)$(PREFIX)/
+	cp -r $(OUT)/etc/. $(DESTDIR)/etc/
+
+clean:
+	rm -rf build

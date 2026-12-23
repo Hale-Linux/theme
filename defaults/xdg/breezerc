@@ -1,0 +1,13 @@
+# Window frame and controls of Breeze, set to the window of the drafts: title at the left, thin
+# line buttons, a hairline around the window and a long soft shadow. What is not here is Breeze's
+# own default.
+[Common]
+ShadowSize=ShadowVeryLarge
+ShadowStrength=150
+
+[Windeco]
+TitleAlignment=AlignLeft
+
+[Style]
+AnimationsDuration=120
+ViewDrawTreeBranchLines=false

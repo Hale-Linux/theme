@@ -1,0 +1,8 @@
+# The wallet is made and opened with the login password (pam_kwallet); nobody meets a wizard.
+[Wallet]
+Enabled=true
+First Use=false
+Default Wallet=kdewallet
+Use One Wallet=true
+Close When Idle=false
+Launch Manager=false

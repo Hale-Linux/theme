@@ -1,0 +1,9 @@
+# A starting program is shown by the pointer alone, nothing jumps.
+[BusyCursorSettings]
+Blinking=false
+Bouncing=false
+Timeout=5
+
+[FeedbackStyle]
+BusyCursor=true
+TaskbarButton=false
