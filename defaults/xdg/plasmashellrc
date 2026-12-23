@@ -1,0 +1,3 @@
+# The lock and log out screens come from the shell package; see shell/ in the theme repository.
+[Shell]
+ShellPackage=org.halelinux.desktop

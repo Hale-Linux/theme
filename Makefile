@@ -2,6 +2,7 @@ PREFIX  ?= /usr
 DESTDIR ?=
 OUT     := build/root
 SHARE   := $(OUT)/usr/share
+SHELL_PACKAGE := $(SHARE)/plasma/shells/org.halelinux.desktop
 
 .PHONY: build check install clean generate
 
@@ -16,6 +17,10 @@ build: generate
 		install -d $$d && cp -r lookandfeel/common/. lookandfeel/$$m/. $$d/ || exit 1; \
 	done
 	install -m644 style/metadata.json style/plasmarc $(SHARE)/plasma/desktoptheme/hale/
+	install -d $(SHELL_PACKAGE)/contents
+	cp -r shell/. $(SHELL_PACKAGE)/
+	@# Plasma looks for update scripts only below the shell's own name.
+	ln -s ../../org.kde.plasma.desktop/contents/updates $(SHELL_PACKAGE)/contents/updates
 	install -D -m644 defaults/environment.d/60-hale.conf $(OUT)/usr/lib/environment.d/60-hale.conf
 	install -D -m644 defaults/plasma-env/00-hale.sh $(OUT)/etc/xdg/plasma-workspace/env/00-hale.sh
 
@@ -23,15 +28,16 @@ generate:
 	rm -rf $(OUT)
 	go run ./tools/halegen -out $(OUT)/usr -kdeglobals build/kdeglobals.colors
 
-check:
+check: build
 	@test -z "$$(gofmt -l tools)" || { echo "gofmt:"; gofmt -l tools; exit 1; }
 	go vet ./...
 	go test ./...
+	tests/lint.sh
 
 install: build
 	install -d $(DESTDIR)$(PREFIX) $(DESTDIR)/etc
-	cp -r $(OUT)/usr/. $(DESTDIR)$(PREFIX)/
-	cp -r $(OUT)/etc/. $(DESTDIR)/etc/
+	cp -a $(OUT)/usr/. $(DESTDIR)$(PREFIX)/
+	cp -a $(OUT)/etc/. $(DESTDIR)/etc/
 
 clean:
 	rm -rf build

@@ -1,0 +1,20 @@
+{
+    "KPackageStructure": "Plasma/Shell",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Hale"
+            }
+        ],
+        "Description": "The desktop shell with Hale's own lock and log out screens; everything else comes from Plasma",
+        "Description[tr]": "Hale'nin kilit ve oturum kapatma ekranlarıyla masaüstü kabuğu; geri kalan her şey Plasma'dan gelir",
+        "Icon": "user-desktop",
+        "Id": "org.halelinux.desktop",
+        "Name": "Hale Desktop",
+        "Name[tr]": "Hale Masaüstü",
+        "Version": "1.0"
+    },
+    "X-KDE-ParentApp": "org.kde.plasmashell",
+    "X-Plasma-APIVersion": "2",
+    "X-Plasma-FallbackPackage": "org.kde.plasma.desktop"
+}
