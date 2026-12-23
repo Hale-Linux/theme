@@ -1,0 +1,10 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Id": "org.halelinux.gallery",
+        "Name": "Gallery of the Plasma style",
+        "Description": "Shows every control of the style at once. For tests only, never installed.",
+        "Icon": "preferences-desktop-theme"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
