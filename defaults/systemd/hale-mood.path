@@ -1,0 +1,10 @@
+[Unit]
+Description=Notice when the desktop changes between day and night
+PartOf=graphical-session.target
+
+[Path]
+PathChanged=%E/kdeglobals
+PathChanged=%E/kdedefaults/kdeglobals
+
+[Install]
+WantedBy=graphical-session.target

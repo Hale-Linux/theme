@@ -22,6 +22,12 @@ build: generate
 	@# Plasma looks for update scripts only below the shell's own name.
 	ln -s ../../org.kde.plasma.desktop/contents/updates $(SHELL_PACKAGE)/contents/updates
 	install -d $(SHARE)/kwin/tabbox/hale && cp -r switcher/. $(SHARE)/kwin/tabbox/hale/
+	install -D -m644 defaults/kxmlgui5/dolphin/dolphinui.rc $(SHARE)/kxmlgui5/dolphin/dolphinui.rc
+	install -D -m644 defaults/alacritty/alacritty.toml $(OUT)/etc/alacritty/alacritty.toml
+	install -d $(OUT)/etc/skel && cp -r defaults/skel/. $(OUT)/etc/skel/
+	install -d $(OUT)/usr/libexec/hale
+	CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o $(OUT)/usr/libexec/hale/hale-mood ./cmd/hale-mood
+	install -D -m644 -t $(OUT)/usr/lib/systemd/user defaults/systemd/hale-mood.path defaults/systemd/hale-mood.service
 	install -D -m644 defaults/environment.d/60-hale.conf $(OUT)/usr/lib/environment.d/60-hale.conf
 	install -D -m644 defaults/plasma-env/00-hale.sh $(OUT)/etc/xdg/plasma-workspace/env/00-hale.sh
 
@@ -30,7 +36,7 @@ generate:
 	go run ./tools/halegen -out $(OUT)/usr -kdeglobals build/kdeglobals.colors
 
 check: build
-	@test -z "$$(gofmt -l tools)" || { echo "gofmt:"; gofmt -l tools; exit 1; }
+	@test -z "$$(gofmt -l cmd tools tests)" || { echo "gofmt:"; gofmt -l cmd tools tests; exit 1; }
 	go vet ./...
 	go test ./...
 	tests/lint.sh

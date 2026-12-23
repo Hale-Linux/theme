@@ -1,0 +1,44 @@
+# The terminal of Hale. Your own settings go to ~/.config/alacritty/alacritty.toml. That file replaces
+# this one; to change only a few things, start it with:
+#
+#     general.import = ["/etc/alacritty/alacritty.toml"]
+
+[general]
+# The second file follows day and night; it is written by /usr/libexec/hale/hale-mood.
+import = ["/usr/share/hale/alacritty/gece.toml", "~/.local/state/hale/alacritty.toml"]
+live_config_reload = true
+
+[window]
+dimensions = { columns = 96, lines = 28 }
+padding = { x = 14, y = 10 }
+title = "Terminal"
+dynamic_title = true
+
+[font]
+normal = { family = "JetBrains Mono", style = "Regular" }
+bold = { family = "JetBrains Mono", style = "Bold" }
+size = 10.5
+offset = { x = 0, y = 2 }
+
+[cursor]
+style = { shape = "Beam", blinking = "Off" }
+vi_mode_style = "Block"
+thickness = 0.12
+unfocused_hollow = true
+
+[scrolling]
+history = 10000
+
+[mouse]
+hide_when_typing = true
+
+[bell]
+duration = 0
+
+[keyboard]
+bindings = [
+    { key = "N", mods = "Control|Shift", action = "CreateNewWindow" },
+    { key = "Plus", mods = "Control", action = "IncreaseFontSize" },
+    { key = "Minus", mods = "Control", action = "DecreaseFontSize" },
+    { key = "Key0", mods = "Control", action = "ResetFontSize" },
+]
