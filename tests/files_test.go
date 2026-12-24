@@ -8,6 +8,9 @@ import (
 	"encoding/json"
 	"encoding/xml"
 	"errors"
+	"image"
+	_ "image/jpeg"
+	_ "image/png"
 	"io"
 	"io/fs"
 	"os"
@@ -157,6 +160,29 @@ func TestLayoutOfDolphin(t *testing.T) {
 	for _, part := range []string{"placesDock", "foldersDock", "infoDock", "terminalDock", "mainToolBar"} {
 		if name, _ := binary.Append(nil, binary.BigEndian, utf16.Encode([]rune(part))); !bytes.Contains(layout, name) {
 			t.Errorf("%s is missing", part)
+		}
+	}
+}
+
+// Plasma's settings show these pictures; without them they show KDE's own desktop for both moods.
+func TestPreviews(t *testing.T) {
+	for _, mood := range []string{"gece", "gunduz"} {
+		for name, want := range map[string]image.Point{
+			"preview.png": {600, 337}, "splash.png": {600, 337}, "fullscreenpreview.jpg": {1920, 1080},
+		} {
+			path := filepath.Join("../lookandfeel", mood, "contents/previews", name)
+			data, err := os.ReadFile(path)
+			if err != nil {
+				t.Error(err)
+				continue
+			}
+			is, kind, err := image.DecodeConfig(bytes.NewReader(data))
+			if err != nil || (image.Point{X: is.Width, Y: is.Height}) != want || kind != map[string]string{".png": "png", ".jpg": "jpeg"}[filepath.Ext(name)] {
+				t.Errorf("%s: %s of %dx%d, %v", path, kind, is.Width, is.Height, err)
+			}
+			if len(data) > 200_000 {
+				t.Errorf("%s: %d bytes", path, len(data))
+			}
 		}
 	}
 }

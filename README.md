@@ -51,4 +51,5 @@ fails when a log names one of our files:
 
     HALE_TREE=/some/tree tests/session/run.sh night build/pictures windows lock logout -- -s 1366x768
 
-The pictures in the look-and-feel packages come from the scene `previews`.
+The pictures in the look-and-feel packages come from the scenes `previews` (1920x1080 as `fullscreenpreview.jpg`,
+600x337 as `preview.png`) and `splash` (its middle, `splash.png`).
