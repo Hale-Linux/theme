@@ -73,14 +73,20 @@ func menuItem(d *Doc) {
 	}
 }
 
-// tabs: the chosen word is underlined, wherever the tabs are. The tray marks its open sheet with "south".
+// tabs: the chosen word is underlined, wherever the tabs are.
 func tabs(d *Doc) {
-	for _, t := range []struct{ prefix, side string }{
-		{"north-", "bottom"}, {"south-", "bottom"}, {"west-", "right"}, {"east-", "left"},
-	} {
+	d.Frame("north-active-tab-", flat(Layer{Paint: clear}, Layer{Paint: focus, Side: "bottom", Width: 3}))
+	d.Margins("north-active-tab-", 8, 10, 8, 10)
+	// The others also mark the open sheet of the tray in a strip at the bottom, left or right. While
+	// nothing is open Plasma can leave the mark there without a length, so its corners stay empty.
+	for _, t := range []struct{ prefix, side string }{{"south-", "bottom"}, {"west-", "right"}, {"east-", "left"}} {
 		p := t.prefix + "active-tab-"
-		d.Frame(p, Frame{Corner: 6, Center: 6, Layers: []Layer{{Paint: clear}, {Paint: focus, Side: t.side, Width: 3}}})
-		d.Margins(p, 8, 10, 8, 10)
+		d.Frame(p, Frame{Corner: 3, Center: 6, Layers: []Layer{{Paint: clear}, {Paint: focus, Side: t.side, Width: 3, Radius: 3}}})
+		if t.side == "bottom" {
+			d.Margins(p, 8, 0, 8, 0)
+		} else {
+			d.Margins(p, 0, 10, 0, 10)
+		}
 	}
 	d.Hint("hint-stretch-borders", 4, 4)
 }
