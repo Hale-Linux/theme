@@ -2,4 +2,4 @@
 start ark ark "$D/arşiv.zip"; settle; shot archive
 start gwenview gwenview "$HOME/Resimler"; settle; shot pictures
 start alacritty alacritty; settle; shot terminal
-start okular okular "$HOME/Resimler/Deniz.png"; settle; shot document
+start okular okular "$D/Kira sözleşmesi.pdf"; settle; shot document

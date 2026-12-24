@@ -47,7 +47,8 @@ fi
 # There is no Bluetooth service on a build machine. Its helper would end at once and be started again,
 # twenty times a second.
 printf '[D-BUS Service]\nName=org.bluez.obex\nExec=/bin/false\n' > "$work/no-bluetooth"
-export HALE_XDG=/mood:/usr/share/hale/xdg:/etc/xdg:/usr/share/kde-settings/kde-profile/default/xdg
+# The first directory is where Plasma keeps what comes from the mood; startplasma adds it in a real session.
+export HALE_XDG=/shot/home/.config/kdedefaults:/mood:/usr/share/hale/xdg:/etc/xdg:/usr/share/kde-settings/kde-profile/default/xdg
 
 session=(-r "$HALE_TREE" -d 3 -b "$work/mood:/mood" -b "$work/tests:/tests" -b "$work/end:/end"
     -b "$work/no-bluetooth:/usr/share/dbus-1/services/org.bluez.obex.service"
