@@ -30,13 +30,27 @@ func main() {
 	if err == nil {
 		defer alone(os.Getenv("XDG_RUNTIME_DIR"))()
 		d := find(home, os.Getenv)
-		settings := read(d.settings)
-		err = errors.Join(terminal(d, settings), gtk4(d, settings, shared), wallpapers(d), frame(d, settings))
+		err = settle(d, func(s settings) error {
+			return errors.Join(terminal(d, s), gtk4(d, s, shared), wallpapers(d), frame(d, s), follow(s, gsettings))
+		})
 	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "hale-mood:", err)
 		os.Exit(1) // which lets go of the lock as well
 	}
+}
+
+// settle does the work, and again when the colours have changed meanwhile: systemd does not start hale-mood once more for
+// a change that falls into its work.
+func settle(d desk, work func(settings) error) error {
+	var err error
+	for range 5 {
+		s := read(d.settings)
+		if err = work(s); s.same(read(d.settings)) {
+			break
+		}
+	}
+	return err
 }
 
 // alone waits until no other hale-mood is at work: its unit and hale-design start it at the same moment. Whoever comes

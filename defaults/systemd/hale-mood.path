@@ -5,6 +5,8 @@ PartOf=graphical-session.target
 [Path]
 PathChanged=%E/kdeglobals
 PathChanged=%E/kdedefaults/kdeglobals
+# Where KDE notes "dark or light" for programs of GNOME, now and then too early, see scheme.go.
+PathChanged=%E/dconf/user
 
 [Install]
 WantedBy=graphical-session.target
