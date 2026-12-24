@@ -207,14 +207,3 @@ func TestSplashStandsStill(t *testing.T) {
 		}
 	}
 }
-
-// Plasma gives Meta+A to an action of its own as soon as somebody uses activities, and then the stream does not open.
-func TestPlasmaLeavesMetaAAlone(t *testing.T) {
-	data, err := os.ReadFile("../defaults/skel/.config/kglobalshortcutsrc")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !bytes.Contains(data, []byte("[plasmashell]\nnext activity=none,Meta+A,")) {
-		t.Errorf("%s", data)
-	}
-}

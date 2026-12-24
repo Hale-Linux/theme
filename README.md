@@ -11,7 +11,7 @@ offers. No packaged file is changed.
 | `switcher/` | `/usr/share/kwin/tabbox/hale` | Alt+Tab |
 | `style/`, `tools/style/` | `/usr/share/plasma/desktoptheme/hale` | sheets, buttons, lines, sliders, tray; the colours come from the scheme |
 | `defaults/xdg/` | `/usr/share/hale/xdg` | settings of KDE programs |
-| `defaults/skel/` | `/etc/skel` | what KDE only reads from the home directory: places, views, sizes; and keys of Plasma that Hale needs itself |
+| `defaults/skel/` | `/etc/skel` | what KDE only reads from the home directory: places, views, sizes |
 | `defaults/kxmlgui5/` | `/usr/share/kxmlgui5` | Dolphin's toolbar, a copy; `make check` says when Dolphin has changed |
 | `defaults/fontconfig`, `flatpak` | `/etc/fonts`, `/usr/share/hale/flatpak` | smooth text without coloured edges, colours for Flatpaks |
 | `cmd/hale-mood` | `/usr/libexec/hale/hale-mood` | tells the terminal and GTK 4 about day and night, with the colours of the person's design if there is one, colours the line around windows, and lets the page for wallpapers find those of Hale; two user units start it |
