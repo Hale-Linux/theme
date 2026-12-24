@@ -13,4 +13,4 @@ hold brightness brightnessChanged 35
 hold layout showText input-keyboard-symbolic "Türkçe Q"
 notify-send -a "Yazılım" -i system-software-update -A now="Şimdi yeniden başlat" -A later="Sonra" \
     "Güncelleme hazır" "Bir sonraki açılışta kurulacak." >/dev/null &
-sleep 2.5; shot notice
+sleep 2; hands move 1 1 wait 200; sleep 0.5; shot notice
