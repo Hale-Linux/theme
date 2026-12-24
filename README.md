@@ -6,12 +6,12 @@ offers. No packaged file is changed.
 | here | becomes | what it is |
 |---|---|---|
 | `tools/` | | Go programs that write what follows from `tokens.json`: colour schemes, the Plasma style, the themes of the text editor, GTK colours, the first sizes of windows |
-| `lookandfeel/` | `/usr/share/plasma/look-and-feel/org.halelinux.{gece,gunduz}.desktop` | the two moods, with the sign of Hale as start screen: its ring closes while the session starts |
+| `lookandfeel/` | `/usr/share/plasma/look-and-feel/org.halelinux.{gece,gunduz}.desktop` | the two moods, with the sign of Hale as start screen, the same still picture with which the login screen ends |
 | `shell/` | `/usr/share/plasma/shells/org.halelinux.desktop` | the shell package: lock screen and end of the session; the rest falls back to Plasma's |
 | `switcher/` | `/usr/share/kwin/tabbox/hale` | Alt+Tab |
 | `style/`, `tools/style/` | `/usr/share/plasma/desktoptheme/hale` | sheets, buttons, lines, sliders, tray; the colours come from the scheme |
 | `defaults/xdg/` | `/usr/share/hale/xdg` | settings of KDE programs |
-| `defaults/skel/` | `/etc/skel` | what KDE only reads from the home directory: places, views, sizes |
+| `defaults/skel/` | `/etc/skel` | what KDE only reads from the home directory: places, views, sizes; and keys of Plasma that Hale needs itself |
 | `defaults/kxmlgui5/` | `/usr/share/kxmlgui5` | Dolphin's toolbar, a copy; `make check` says when Dolphin has changed |
 | `defaults/fontconfig`, `flatpak` | `/etc/fonts`, `/usr/share/hale/flatpak` | smooth text without coloured edges, colours for Flatpaks |
 | `cmd/hale-mood` | `/usr/libexec/hale/hale-mood` | tells the terminal and GTK 4 about day and night, with the colours of the person's design if there is one, colours the line around windows, and lets the page for wallpapers find those of Hale; two user units start it |

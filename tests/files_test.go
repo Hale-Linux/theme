@@ -194,3 +194,27 @@ func TestShellScripts(t *testing.T) {
 		}
 	})
 }
+
+// The start screen takes over the last picture of the login screen, so its first picture has to be its only one.
+func TestSplashStandsStill(t *testing.T) {
+	data, err := os.ReadFile("../lookandfeel/common/contents/splash/Splash.qml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, moving := range []string{"Animat", "Behavior", "Transition", "Timer", "root.stage", "QtQuick.Shapes"} {
+		if bytes.Contains(data, []byte(moving)) {
+			t.Errorf("it has %s", moving)
+		}
+	}
+}
+
+// Plasma gives Meta+A to an action of its own as soon as somebody uses activities, and then the stream does not open.
+func TestPlasmaLeavesMetaAAlone(t *testing.T) {
+	data, err := os.ReadFile("../defaults/skel/.config/kglobalshortcutsrc")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Contains(data, []byte("[plasmashell]\nnext activity=none,Meta+A,")) {
+		t.Errorf("%s", data)
+	}
+}

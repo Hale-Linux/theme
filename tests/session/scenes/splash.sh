@@ -1,4 +1,4 @@
-# from the login to the desktop: the ring closes stage by stage
+# from the login to the desktop: the sign of the login screen, which stands still
 start splash ksplashqml --nofork; P=$!
 stage() { gdbus call --session --dest org.kde.KSplash --object-path /KSplash --method org.kde.KSplash.setStage "$1" >/dev/null; }
 sleep 3; shot three
