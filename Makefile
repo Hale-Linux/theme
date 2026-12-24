@@ -21,7 +21,6 @@ build: generate
 	ln -s ../../org.kde.plasma.desktop/contents/updates $(SHELL_PACKAGE)/contents/updates
 	install -d $(SHARE)/kwin/tabbox/hale && cp -r switcher/. $(SHARE)/kwin/tabbox/hale/
 	install -D -m644 defaults/kxmlgui5/dolphin/dolphinui.rc $(SHARE)/kxmlgui5/dolphin/dolphinui.rc
-	install -D -m644 defaults/alacritty/alacritty.toml $(OUT)/etc/alacritty/alacritty.toml
 	install -d $(OUT)/usr/libexec/hale
 	CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o $(OUT)/usr/libexec/hale/hale-mood ./cmd/hale-mood
 	install -D -m644 -t $(OUT)/usr/lib/systemd/user defaults/systemd/hale-mood.path defaults/systemd/hale-mood.service

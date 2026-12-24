@@ -1,5 +1,5 @@
 // Command halegen writes the parts of the theme that follow from tokens.json: colour schemes, the
-// Plasma style, the colours of the text editor and the terminal, the values for QML files.
+// Plasma style, the themes of the text editor, the values for QML files, the first sizes of windows.
 //
 //	halegen -root build/root -kdeglobals build/kdeglobals.colors
 package main
@@ -50,7 +50,6 @@ func run(root, globals string) error {
 		if files["share/org.kde.syntax-highlighting/themes/hale-"+i.Mood+".theme"], err = i.Editor(); err != nil {
 			return err
 		}
-		files["share/hale/alacritty/"+i.Mood+".toml"] = i.Terminal()
 	}
 	files["share/hale/gtk-4.0/gtk.css"] = gtk.CSS(t)
 	js, err := qml.Tokens(tokens.Raw())

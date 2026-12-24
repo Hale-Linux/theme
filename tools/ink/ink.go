@@ -1,5 +1,4 @@
-// Package ink writes the colours of text that is worked with: the themes of the text editor and the
-// colours of the terminal. Both use the same few inks.
+// Package ink writes the themes of the text editor.
 package ink
 
 import (
@@ -20,7 +19,7 @@ type Inks struct {
 }
 
 // Both returns the inks for the night and the day. The paper is that of every list and document, so
-// that the editor and the terminal look like the other windows.
+// that the editor looks like the other windows.
 func Both(t *tokens.Tokens) []Inks {
 	s := scheme.Both(t)
 	gece := build(t.Moods.Night, s[0])
@@ -40,9 +39,6 @@ func build(m tokens.Mood, s scheme.Scheme) Inks {
 		Selection: s.Selection.Background,
 	}
 }
-
-// strong is the lively variant of an ink: closer to the text, so lighter at night and darker by day.
-func (i Inks) strong(c tokens.Color) tokens.Color { return tokens.Mix(c, i.Text, 0.35) }
 
 // wash is the paper with a little of a colour on it.
 func (i Inks) wash(c tokens.Color, t float64) tokens.Color { return tokens.Mix(i.Paper, c, t) }
