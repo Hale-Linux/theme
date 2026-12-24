@@ -26,6 +26,8 @@ props files "$D" "$HOME/Resimler"
 
 missing() { echo "MISSING $*"; } # makes run.sh fail
 
+/usr/libexec/hale/hale-mood || missing hale-mood # started by systemd in a real session
+
 # start LOG COMMAND...: runs a program in the background and keeps what it writes
 start() { local log=$1; shift; "$@" >"/shot/$log.log" 2>&1 & }
 
