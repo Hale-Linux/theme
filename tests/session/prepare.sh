@@ -29,6 +29,11 @@ missing() { echo "MISSING $*"; } # makes run.sh fail
 # start LOG COMMAND...: runs a program in the background and keeps what it writes
 start() { local log=$1; shift; "$@" >"/shot/$log.log" 2>&1 & }
 
+# settle: waits until everything has been drawn; busy build machines need a lot longer than idle ones.
+# Without a screen KWin leaves out the last repaint now and then; a movement of the pointer brings it.
+settle() { quiet; hands move 1 1 wait 200; sleep 1; }
+quiet() { sleep 1.5; props settle; }
+
 # at NAME X Y [ACTION]: brings the pointer there, clicks if asked to, takes the picture and presses Escape.
 # The pointer leaves the screen when hands ends, so hands waits in the background.
 at() {
@@ -36,3 +41,5 @@ at() {
     local pid=$!
     sleep 4; shot "$1"; hands key Escape; wait $pid
 }
+
+settle # the strip comes a while after the panel is said to be there

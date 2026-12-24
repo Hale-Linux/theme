@@ -6,7 +6,6 @@ hold() {
     (for _ in $(seq 12); do gdbus call --session --dest org.kde.plasmashell --object-path /org/kde/osdService --method "org.kde.osdService.$1" "${@:2}" >/dev/null; sleep 0.4; done) &
     sleep 1; shot "$name"; wait $!
 }
-sleep 6
 hold warm-up volumeChanged 62 # the first one has to be loaded
 hold volume volumeChanged 62
 hold muted volumeChanged 0

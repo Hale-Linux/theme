@@ -1,6 +1,7 @@
-// Command props helps the scenes of tests/session: it makes files to look at and weighs the session.
+// Command props helps the scenes of tests/session: it makes files to look at, waits and weighs.
 //
 //	props files FOLDER PICTURES   an archive in the one directory, four pictures in the other
+//	props settle                  waits until the programs of this session have nothing to do, 60 s at most
 //	props memory                  memory of every program of this session, as proportional set size
 package main
 
@@ -17,6 +18,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"time"
 )
 
 func main() {
@@ -24,10 +26,12 @@ func main() {
 	switch args := os.Args[1:]; {
 	case len(args) == 3 && args[0] == "files":
 		err = files(args[1], args[2])
+	case len(args) == 1 && args[0] == "settle":
+		err = settle(time.Second, time.Minute)
 	case len(args) == 1 && args[0] == "memory":
 		err = memory(os.Stdout)
 	default:
-		fmt.Fprintln(os.Stderr, "usage: props files FOLDER PICTURES | props memory")
+		fmt.Fprintln(os.Stderr, "usage: props files FOLDER PICTURES | props settle | props memory")
 		os.Exit(64)
 	}
 	if err != nil {
@@ -61,11 +65,16 @@ func archive(path, folder string, names ...string) error {
 	defer out.Close()
 	z := zip.NewWriter(out)
 	for _, name := range names {
-		data, err := os.ReadFile(filepath.Join(folder, name))
+		file := filepath.Join(folder, name)
+		data, err := os.ReadFile(file)
 		if err != nil {
 			return err
 		}
-		w, err := z.Create(name)
+		info, err := os.Stat(file)
+		if err != nil {
+			return err
+		}
+		w, err := z.CreateHeader(&zip.FileHeader{Name: name, Method: zip.Deflate, Modified: info.ModTime()})
 		if err != nil {
 			return err
 		}
@@ -98,20 +107,20 @@ func picture(path string, top, bottom color.RGBA) error {
 // What runs only because of the test.
 var helpers = []string{"bash", "sleep", "timeout", "dbus-run-session", "env", "setpriv", "props", "hands"}
 
-// memory finds the programs of this session by their tracer: proot runs all of them, and other
+type program struct {
+	name string
+	dir  string // in /proc
+}
+
+// session lists the programs of this session. proot runs all of them, so they share a tracer; other
 // sessions on the same computer have another one.
-func memory(out io.Writer) error {
+func session() ([]program, error) {
 	tracer := field("/proc/self/status", "TracerPid")
-	type program struct {
-		name string
-		used float64
-	}
-	var found []program
 	entries, err := os.ReadDir("/proc")
 	if err != nil {
-		return err
+		return nil, err
 	}
-	total := 0.0
+	var found []program
 	for _, e := range entries {
 		dir := filepath.Join("/proc", e.Name())
 		if _, err := strconv.Atoi(e.Name()); err != nil || field(dir+"/status", "TracerPid") != tracer {
@@ -122,17 +131,64 @@ func memory(out io.Writer) error {
 			continue // ended meanwhile
 		}
 		first, _, _ := strings.Cut(string(line), "\x00")
-		name := filepath.Base(first)
-		used := float64(field(dir+"/smaps_rollup", "Pss")) / 1024
-		if used == 0 || slices.Contains(helpers, name) {
-			continue
+		if name := filepath.Base(first); !slices.Contains(helpers, name) {
+			found = append(found, program{name, dir})
 		}
-		found = append(found, program{name, used})
-		total += used
 	}
-	slices.SortFunc(found, func(a, b program) int { return int(b.used*10 - a.used*10) })
-	for _, p := range found {
-		fmt.Fprintf(out, "RESULT %7.1f MB  %s\n", p.used, p.name)
+	return found, nil
+}
+
+// settle waits until the programs of this session are at rest in three spells one after another. A
+// blinking cursor keeps some of them busy for moments, a program that starts does so nearly all the time.
+func settle(spell, limit time.Duration) error {
+	const looks = 10
+	calm := 0
+	for end := time.Now().Add(limit); time.Now().Before(end) && calm < 3; {
+		all, err := session()
+		if err != nil {
+			return err
+		}
+		busy := 0
+		for range looks {
+			if slices.ContainsFunc(all, func(p program) bool { return working(p.dir) }) {
+				busy++
+			}
+			time.Sleep(spell / looks)
+		}
+		calm++
+		if busy > looks/2 {
+			calm = 0
+		}
+	}
+	return nil
+}
+
+// working tells whether the program uses the processor, waits for it, for the disk or for proot.
+func working(dir string) bool {
+	line, err := os.ReadFile(dir + "/stat")
+	if err != nil {
+		return false // ended meanwhile
+	}
+	// The name in brackets may hold blanks, the letter behind it is the state.
+	_, rest, _ := strings.Cut(string(line), ") ")
+	return rest != "" && strings.ContainsRune("RDt", rune(rest[0]))
+}
+
+func memory(out io.Writer) error {
+	all, err := session()
+	if err != nil {
+		return err
+	}
+	used, total := map[program]float64{}, 0.0
+	for _, p := range all {
+		used[p] = float64(field(p.dir+"/smaps_rollup", "Pss")) / 1024
+		total += used[p]
+	}
+	slices.SortFunc(all, func(a, b program) int { return int(used[b]*10 - used[a]*10) })
+	for _, p := range all {
+		if used[p] > 0 {
+			fmt.Fprintf(out, "RESULT %7.1f MB  %s\n", used[p], p.name)
+		}
 	}
 	fmt.Fprintf(out, "RESULT %7.1f MB  together\n", total)
 	return nil

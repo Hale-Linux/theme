@@ -26,11 +26,12 @@ done
 
 work=$(mktemp -d)
 trap 'rm -r "$work"' EXIT
-mkdir -p "$out" "$work/mood" "$work/tests/bin"
+mkdir -p "$out" "$work/mood" "$work/tests/bin" "$work/end"
 out=$(realpath "$out")
 cp -r "$here/prepare.sh" "$here/scenes" "$here/pam-slow" "$work/tests/"
 (cd "$here/../.." && CGO_ENABLED=0 go build -o "$work/tests/bin/" ./tests/hands ./tests/props)
 chmod -R a+rX "$work"
+chmod a+w "$work/end"
 
 # The mood is fixed, whatever the time is. A person's own choice is stronger than our defaults, and so is
 # this directory, which stands before them.
@@ -43,23 +44,51 @@ if [[ $mood == day ]]; then
     } > "$work/mood/kdeglobals"
     printf '[Mouse]\ncursorTheme=breeze_cursors\n' > "$work/mood/kcminputrc"
 fi
+# There is no Bluetooth service on a build machine. Its helper would end at once and be started again,
+# twenty times a second.
+printf '[D-BUS Service]\nName=org.bluez.obex\nExec=/bin/false\n' > "$work/no-bluetooth"
 export HALE_XDG=/mood:/usr/share/hale/xdg:/etc/xdg:/usr/share/kde-settings/kde-profile/default/xdg
 
-session=(-r "$HALE_TREE" -d 3 -b "$work/mood:/mood" -b "$work/tests:/tests"
+session=(-r "$HALE_TREE" -d 3 -b "$work/mood:/mood" -b "$work/tests:/tests" -b "$work/end:/end"
+    -b "$work/no-bluetooth:/usr/share/dbus-1/services/org.bluez.obex.service"
     -b "$work/tests/pam-slow:/etc/pam.d/kde")
 # What the session's manager would hand to every program.
 while IFS= read -r line; do
     session+=(-e "$line")
 done < <(grep -E '^[A-Z_]+=' "$HALE_TREE/usr/lib/environment.d/60-hale.conf" | grep -v '^XDG_CONFIG_DIRS=')
 
+# play OPTIONS...: runs shot.sh. At the end proot sometimes waits for ever for a program that is gone;
+# some seconds after the last picture it is told to stop. It only listens to QUIT.
+play() {
+    local job waited=0 after=0 inner
+    rm -f "$work/end/done"
+    bash "$shot" "$@" > "$work/log" 2>&1 &
+    job=$!
+    while kill -0 "$job" 2>/dev/null; do
+        sleep 1
+        waited=$((waited + 1))
+        if [[ -e $work/end/done ]]; then after=$((after + 1)); fi
+        if ((after == 8 || waited == 270)) && inner=$(pgrep -P "$job" -x timeout); then
+            pgrep -P "$inner" | xargs -r kill -QUIT
+        fi
+    done
+    wait "$job" || true
+}
+
 # Messages that name a file of this repository.
 ours='org\.halelinux\.desktop/contents/(hale|lockscreen|logout|layouts)|look-and-feel/org\.halelinux|tabbox/hale|desktoptheme/hale|color-schemes/Hale|kxmlgui5/dolphin|share/hale/'
 bad=0
 for scene in "${scenes[@]}"; do
-    printf 'export MOOD=%s PATH=$PATH:/tests/bin\n. /tests/prepare.sh\n. /tests/scenes/%s.sh\ntrue\n' "$mood" "$scene" > "$work/scene.sh"
+    cat > "$work/scene.sh" <<END
+(until [[ -s /shot/pics/MAIN.png ]]; do sleep 1; done; sleep 2; : > /end/done) &
+export MOOD=$mood PATH=\$PATH:/tests/bin
+. /tests/prepare.sh
+. /tests/scenes/$scene.sh
+true
+END
     echo "== $scene, $mood"
     rm -f "$out/$scene-$mood.png"
-    bash "$shot" "${session[@]}" -p "$work/scene.sh" "$@" "$out/$scene-$mood.png" > "$work/log" 2>&1 || true
+    play "${session[@]}" -p "$work/scene.sh" "$@" "$out/$scene-$mood.png"
     # The last picture is taken after everything else, so it tells more than the exit code of proot.
     if [[ ! -s $out/$scene-$mood.png ]]; then
         tail -15 "$work/log"
