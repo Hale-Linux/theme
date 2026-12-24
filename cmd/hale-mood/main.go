@@ -13,6 +13,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"syscall"
 
 	"github.com/Hale-Linux/theme/tools/gtk"
 )
@@ -27,14 +28,32 @@ func main() {
 	}
 	home, err := os.UserHomeDir()
 	if err == nil {
+		defer alone(os.Getenv("XDG_RUNTIME_DIR"))()
 		d := find(home, os.Getenv)
 		settings := read(d.settings)
 		err = errors.Join(terminal(d, settings), gtk4(d, settings, shared), wallpapers(d), frame(d, settings))
 	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "hale-mood:", err)
-		os.Exit(1)
+		os.Exit(1) // which lets go of the lock as well
 	}
+}
+
+// alone waits until no other hale-mood is at work: its unit and hale-design start it at the same moment. Whoever comes
+// second then sees everything done, and can rely on it.
+func alone(dir string) (done func()) {
+	nothing := func() {}
+	if !filepath.IsAbs(dir) {
+		return nothing
+	}
+	f, err := os.OpenFile(filepath.Join(dir, "hale-mood.lock"), os.O_CREATE|os.O_RDWR|syscall.O_NOFOLLOW, 0o600)
+	if err != nil {
+		return nothing
+	}
+	if err := syscall.Flock(int(f.Fd()), syscall.LOCK_EX); err != nil {
+		fmt.Fprintln(os.Stderr, "hale-mood:", err)
+	}
+	return func() { f.Close() }
 }
 
 // desk is where the settings of one person lie.

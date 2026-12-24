@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/Hale-Linux/theme/tools/gtk"
 )
@@ -205,4 +206,26 @@ func TestWallpaperPage(t *testing.T) {
 	if err := wallpapers(d); err != nil || get(t, filepath.Join(d.config, kde)) != "mine" {
 		t.Error("a file of the person was touched", err)
 	}
+}
+
+func TestTwoAtATimeWaitForEachOther(t *testing.T) {
+	dir := t.TempDir()
+	done := alone(dir)
+	second := make(chan struct{})
+	go func() {
+		defer close(second)
+		alone(dir)()
+	}()
+	select {
+	case <-second:
+		t.Fatal("it did not wait")
+	case <-time.After(100 * time.Millisecond):
+	}
+	done()
+	select {
+	case <-second:
+	case <-time.After(5 * time.Second):
+		t.Fatal("it waits for ever")
+	}
+	alone("")() // no such folder, no waiting
 }
