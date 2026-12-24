@@ -195,10 +195,12 @@ IntensityEffect=0
 `, s.Window.Background.CSV(), s.Window.Background.CSV())
 }
 
-// extra writes the groups that are not colour sets.
+// extra writes the groups that are not colour sets. KDE works out shades of the window colour for frames
+// and for the paper behind pictures and documents. With contrast 0 they stay next to that colour; more
+// would make them brown by day.
 func (s Scheme) extra() string {
 	return fmt.Sprintf(`[KDE]
-contrast=4
+contrast=0
 frameContrast=%s
 
 [WM]
