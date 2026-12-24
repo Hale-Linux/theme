@@ -9,7 +9,7 @@
 # HALE_SHOT the script shot.sh of Hale's tooling. One session after another on the same tree.
 set -euo pipefail
 here=$(dirname "$(realpath "$0")")
-shot=${HALE_SHOT:-/content/scripts/shot.sh}
+shot=${HALE_SHOT:-/content/src/tooling/colab/shot.sh}
 usage() { sed -n '2,/^set/{/^#/s/^# \?//p}' "$0" >&2; exit 64; }
 
 mood=${1:-} out=${2:-}
