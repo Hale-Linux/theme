@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"time"
 )
 
 // lineRule is the name of our rule for windows, and of the folder with the two schemes it uses.
@@ -27,6 +28,8 @@ var (
 		}
 		return nil
 	}
+	// settled is how long KWin gathers such calls before it follows them (200 ms), with some room.
+	settled  = 350 * time.Millisecond
 	tellKWin = func() {
 		// Without a window manager there is nobody to tell: it reads the rules when it starts.
 		_ = exec.Command("busctl", "--user", "--auto-start=no", "call", "org.kde.KWin", "/KWin", "org.kde.KWin", "reconfigure").Run()
@@ -61,6 +64,9 @@ func frame(d desk, s settings) error {
 	err := errors.Join(
 		writeRule(lineRule, "Description", about), writeRule(lineRule, "decocolor", want),
 		writeRule(lineRule, "decocolorrule", force), writeRule("General", "rules", strings.Join(order, ",")))
+	tellKWin()
+	// KWin draws the thin outline first and reads the rules after that, so the outline follows with the second call.
+	time.Sleep(settled)
 	tellKWin()
 	return err
 }

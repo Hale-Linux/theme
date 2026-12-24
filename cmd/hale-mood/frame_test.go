@@ -10,8 +10,9 @@ func TestFrame(t *testing.T) {
 	d := at(t.TempDir())
 	now := map[string]string{"General/rules": "1f-2e", "1f-2e/above": "true"}
 	told := 0
-	write, tell := writeRule, tellKWin
-	t.Cleanup(func() { writeRule, tellKWin = write, tell })
+	write, tell, wait := writeRule, tellKWin, settled
+	t.Cleanup(func() { writeRule, tellKWin, settled = write, tell, wait })
+	settled = 0
 	tellKWin = func() { told++ }
 	writeRule = func(group, key, value string) error {
 		now[group+"/"+key] = value
@@ -23,6 +24,7 @@ func TestFrame(t *testing.T) {
 		return nil
 	}
 	put(t, filepath.Join(d.config, "kwinrulesrc"), "[General]\nrules=1f-2e\n\n[1f-2e]\nabove=true\n")
+	// news: how often the scheme changed. KWin hears it twice, because it draws the outline before it reads the rules.
 	step := func(name, colours, scheme, order string, news int) {
 		t.Helper()
 		told = 0
@@ -30,7 +32,7 @@ func TestFrame(t *testing.T) {
 		if err := frame(d, read(d.settings)); err != nil {
 			t.Fatal(name, err)
 		}
-		if now["hale-line/decocolor"] != scheme || now["General/rules"] != order || told != news {
+		if now["hale-line/decocolor"] != scheme || now["General/rules"] != order || told != 2*news {
 			t.Errorf("%s: %v, told %d times", name, now, told)
 		}
 	}
