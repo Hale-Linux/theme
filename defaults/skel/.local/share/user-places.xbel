@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE xbel>
 <xbel xmlns:bookmark="http://www.freedesktop.org/standards/desktop-bookmarks" xmlns:kdepriv="http://www.kde.org/kdepriv" xmlns:mime="http://www.freedesktop.org/standards/shared-mime-info">
- <!-- The places of a new account. Dolphin adds home, documents and the rest by itself; the recent files
-      are here only to hide their group, which "Show hidden places" brings back. Before the first tag a
-      comment would break the file as soon as KDE writes it. -->
+ <!-- The places of a new account. Dolphin adds home, documents and the rest by itself. The recent files are
+      here only to hide their group, which "Show hidden places" brings back. The separator hides the root of
+      the system: it is read-only, and KDE takes it for a drive that is always full.
+      Before the first tag a comment would break the file as soon as KDE writes it. -->
  <info>
   <metadata owner="http://www.kde.org">
    <withRecentlyUsed>true</withRecentlyUsed>
@@ -35,4 +36,13 @@
    </metadata>
   </info>
  </bookmark>
+ <separator>
+  <info>
+   <metadata owner="http://www.kde.org">
+    <UDI>/org/kde/fstab/overlay/</UDI>
+    <isSystemItem>true</isSystemItem>
+    <IsHidden>true</IsHidden>
+   </metadata>
+  </info>
+ </separator>
 </xbel>
