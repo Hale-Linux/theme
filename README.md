@@ -11,7 +11,7 @@ offers. No packaged file is changed.
 | `switcher/` | `/usr/share/kwin/tabbox/hale` | Alt+Tab |
 | `style/`, `tools/style/` | `/usr/share/plasma/desktoptheme/hale` | sheets, buttons, lines, sliders, tray; the colours come from the scheme |
 | `defaults/xdg/` | `/usr/share/hale/xdg` | settings of KDE programs |
-| `defaults/skel/` | `/etc/skel` | what KDE only reads from the home directory: places, views, sizes |
+| `defaults/skel/` | `/etc/skel` | what KDE only reads from the home directory: places, views, sizes; a change reaches new people only |
 | `defaults/kxmlgui5/` | `/usr/share/kxmlgui5` | Dolphin's toolbar, a copy; `make check` says when Dolphin has changed |
 | `defaults/fontconfig`, `flatpak` | `/etc/fonts`, `/usr/share/hale/flatpak` | smooth text without coloured edges, colours for Flatpaks |
 | `cmd/hale-mood` | `/usr/libexec/hale/hale-mood` | tells the terminal, GTK 4 and the setting `color-scheme` of GNOME about day and night (KDE sets that one too, sometimes a step late), with the colours of the person's design if there is one, colours the line around windows and makes every window take it over at once, and lets the page for wallpapers find those of Hale; two user units start it |
@@ -24,6 +24,12 @@ Colours, sizes and the ring are defined in the brand repository. `tools/tokens/t
 KDE programs read defaults in this order, the first one wins: `~/.config`, `/etc/hale/xdg` (for the
 owner of the computer), `/usr/share/hale/xdg` (this repository), `/etc/xdg`, Fedora's defaults.
 `/usr/lib/environment.d/60-hale.conf` sets that up.
+
+An update brings a new `/usr`, but nothing that was copied out of it. What has to be copied all the same is kept up to
+date, unless a person has changed it:
+
+* The rights that all Flatpaks have in common lie in `/var/lib/flatpak/overrides/global`, which is a link into `/usr`.
+  `flatpak override` puts a file in its place. Up to 0.2.1 it was a copy; `hale-flatpak.service` turns it into the link.
 
 ## Night, day, or by the clock
 

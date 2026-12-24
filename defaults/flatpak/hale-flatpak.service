@@ -1,0 +1,11 @@
+# Up to 0.2.1 the rights that all programs from Flathub have in common were copied, and a copy follows no update. Where
+# nobody has changed it, it makes way for the link of hale-flatpak.conf.
+[Unit]
+Description=Common rights of programs from Flathub
+ConditionPathExists=/var/lib/flatpak/overrides/global
+ConditionPathIsSymbolicLink=!/var/lib/flatpak/overrides/global
+
+[Service]
+Type=oneshot
+ExecCondition=/usr/bin/cmp --silent /usr/share/hale/flatpak/global-0.2.1 /var/lib/flatpak/overrides/global
+ExecStart=/usr/bin/ln --symbolic --force --no-target-directory /usr/share/hale/flatpak/global /var/lib/flatpak/overrides/global

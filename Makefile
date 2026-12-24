@@ -28,8 +28,12 @@ build: generate
 	install -D -m644 defaults/fontconfig/09-hale-text.conf $(SHARE)/fontconfig/conf.avail/09-hale-text.conf
 	install -d $(OUT)/etc/fonts/conf.d
 	ln -s ../../../usr/share/fontconfig/conf.avail/09-hale-text.conf $(OUT)/etc/fonts/conf.d/09-hale-text.conf
-	install -D -m644 defaults/flatpak/global $(SHARE)/hale/flatpak/global
+	install -D -m644 -t $(SHARE)/hale/flatpak defaults/flatpak/global defaults/flatpak/global-0.2.1
 	install -D -m644 defaults/flatpak/hale-flatpak.conf $(OUT)/usr/lib/tmpfiles.d/hale-flatpak.conf
+	install -D -m644 defaults/flatpak/hale-flatpak.service $(OUT)/usr/lib/systemd/system/hale-flatpak.service
+	@# Linked here and not by a preset: an update has to switch it on as well.
+	install -d $(OUT)/usr/lib/systemd/system/multi-user.target.wants
+	ln -s ../hale-flatpak.service $(OUT)/usr/lib/systemd/system/multi-user.target.wants/hale-flatpak.service
 	install -D -m644 defaults/environment.d/60-hale.conf $(OUT)/usr/lib/environment.d/60-hale.conf
 	install -D -m644 defaults/plasma-env/00-hale.sh $(OUT)/etc/xdg/plasma-workspace/env/00-hale.sh
 
