@@ -1,0 +1,3 @@
+#!/bin/bash
+# There is no systemd in the session of the tests: writes down what it was asked for.
+echo "$*" >> /shot/systemctl.log

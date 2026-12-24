@@ -1,0 +1,152 @@
+// Command props helps the scenes of tests/session: it makes files to look at and weighs the session.
+//
+//	props files FOLDER PICTURES   an archive in the one directory, four pictures in the other
+//	props memory                  memory of every program of this session, as proportional set size
+package main
+
+import (
+	"archive/zip"
+	"fmt"
+	"image"
+	"image/color"
+	"image/png"
+	"io"
+	"os"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"strconv"
+	"strings"
+)
+
+func main() {
+	var err error
+	switch args := os.Args[1:]; {
+	case len(args) == 3 && args[0] == "files":
+		err = files(args[1], args[2])
+	case len(args) == 1 && args[0] == "memory":
+		err = memory(os.Stdout)
+	default:
+		fmt.Fprintln(os.Stderr, "usage: props files FOLDER PICTURES | props memory")
+		os.Exit(64)
+	}
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "props:", err)
+		os.Exit(1)
+	}
+}
+
+func files(folder, pictures string) error {
+	if err := archive(filepath.Join(folder, "arşiv.zip"), folder, "Kira sözleşmesi.pdf", "Eşya listesi.ods", "taşınma notları.txt"); err != nil {
+		return err
+	}
+	for name, c := range map[string][2]color.RGBA{
+		"Akşam.png": {{200, 120, 60, 255}, {30, 30, 60, 255}},
+		"Bahçe.png": {{220, 230, 190, 255}, {40, 90, 50, 255}},
+		"Deniz.png": {{180, 210, 230, 255}, {20, 80, 120, 255}},
+		"Işık.png":  {{250, 240, 220, 255}, {160, 120, 70, 255}},
+	} {
+		if err := picture(filepath.Join(pictures, name), c[0], c[1]); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func archive(path, folder string, names ...string) error {
+	out, err := os.Create(path)
+	if err != nil {
+		return err
+	}
+	defer out.Close()
+	z := zip.NewWriter(out)
+	for _, name := range names {
+		data, err := os.ReadFile(filepath.Join(folder, name))
+		if err != nil {
+			return err
+		}
+		w, err := z.Create(name)
+		if err != nil {
+			return err
+		}
+		if _, err := w.Write(data); err != nil {
+			return err
+		}
+	}
+	return z.Close()
+}
+
+// picture paints a sky: one colour at the top, the other at the bottom.
+func picture(path string, top, bottom color.RGBA) error {
+	const w, h = 320, 214
+	img := image.NewRGBA(image.Rect(0, 0, w, h))
+	mix := func(a, b uint8, y int) uint8 { return uint8(int(a) + (int(b)-int(a))*y/h) }
+	for y := range h {
+		c := color.RGBA{mix(top.R, bottom.R, y), mix(top.G, bottom.G, y), mix(top.B, bottom.B, y), 255}
+		for x := range w {
+			img.SetRGBA(x, y, c)
+		}
+	}
+	out, err := os.Create(path)
+	if err != nil {
+		return err
+	}
+	defer out.Close()
+	return png.Encode(out, img)
+}
+
+// What runs only because of the test.
+var helpers = []string{"bash", "sleep", "timeout", "dbus-run-session", "env", "setpriv", "props", "hands"}
+
+// memory finds the programs of this session by their tracer: proot runs all of them, and other
+// sessions on the same computer have another one.
+func memory(out io.Writer) error {
+	tracer := field("/proc/self/status", "TracerPid")
+	type program struct {
+		name string
+		used float64
+	}
+	var found []program
+	entries, err := os.ReadDir("/proc")
+	if err != nil {
+		return err
+	}
+	total := 0.0
+	for _, e := range entries {
+		dir := filepath.Join("/proc", e.Name())
+		if _, err := strconv.Atoi(e.Name()); err != nil || field(dir+"/status", "TracerPid") != tracer {
+			continue
+		}
+		line, err := os.ReadFile(dir + "/cmdline")
+		if err != nil {
+			continue // ended meanwhile
+		}
+		first, _, _ := strings.Cut(string(line), "\x00")
+		name := filepath.Base(first)
+		used := float64(field(dir+"/smaps_rollup", "Pss")) / 1024
+		if used == 0 || slices.Contains(helpers, name) {
+			continue
+		}
+		found = append(found, program{name, used})
+		total += used
+	}
+	slices.SortFunc(found, func(a, b program) int { return int(b.used*10 - a.used*10) })
+	for _, p := range found {
+		fmt.Fprintf(out, "RESULT %7.1f MB  %s\n", p.used, p.name)
+	}
+	fmt.Fprintf(out, "RESULT %7.1f MB  together\n", total)
+	return nil
+}
+
+func field(path, name string) int {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return 0
+	}
+	m := regexp.MustCompile(`(?m)^` + name + `:\s*(\d+)`).FindSubmatch(data)
+	if m == nil {
+		return 0
+	}
+	n, _ := strconv.Atoi(string(m[1]))
+	return n
+}

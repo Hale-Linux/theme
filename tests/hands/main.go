@@ -31,13 +31,14 @@ const (
 	button         = 2
 	axis           = 3
 	motionAbsolute = 9
+	keyboardKey    = 10
 	keysym         = 12
 )
 
 var keys = map[string]uint32{
 	"Return": 0xff0d, "Escape": 0xff1b, "Tab": 0xff09, "BackSpace": 0xff08, "Up": 0xff52, "Down": 0xff54,
 	"Left": 0xff51, "Right": 0xff53, "Super": 0xffeb, "Shift": 0xffe1, "Control": 0xffe3, "Alt": 0xffe9,
-	"CapsLock": 0xffe5, "F10": 0xffc7, "Menu": 0xff67, "Print": 0xff61,
+	"F10": 0xffc7, "Menu": 0xff67, "Print": 0xff61,
 }
 
 type client struct {
@@ -209,6 +210,14 @@ func (c *client) act(args []string) (int, error) {
 			return 2, c.send(c.device, keysym, words(keys[args[1]], 0))
 		}
 		return 2, press(keysym, keys[args[1]])
+	case "code":
+		// By its number in the kernel. KWin puts the locks back after a key that came by its name, so
+		// this is the way to caps lock (58).
+		n, err := number(1)
+		if err != nil {
+			return 0, err
+		}
+		return 2, press(keyboardKey, uint32(n))
 	case "type":
 		if len(args) < 2 {
 			return 0, errors.New("type needs a text")
@@ -229,7 +238,7 @@ func (c *client) act(args []string) (int, error) {
 
 func main() {
 	if len(os.Args) < 2 {
-		fmt.Fprintln(os.Stderr, "usage: hands {move X Y | click | rightclick | down | up | scroll N | wait MS | {key | hold | release} NAME | type TEXT}...")
+		fmt.Fprintln(os.Stderr, "usage: hands {move X Y | click | rightclick | down | up | scroll N | wait MS | {key | hold | release} NAME | code N | type TEXT}...")
 		os.Exit(64)
 	}
 	if err := run(os.Args[1:]); err != nil {

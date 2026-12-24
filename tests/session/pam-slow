@@ -1,0 +1,7 @@
+#%PAM-1.0
+# Asks for the password, takes four seconds and says no: this way every state of the lock screen is seen.
+auth     required  pam_unix.so nodelay
+auth     optional  pam_exec.so quiet /usr/bin/sleep 4
+account  required  pam_permit.so
+password required  pam_deny.so
+session  required  pam_permit.so
