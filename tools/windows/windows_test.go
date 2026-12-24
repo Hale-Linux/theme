@@ -54,6 +54,20 @@ func TestSizesFitTheScreen(t *testing.T) {
 	}
 }
 
+func TestSizesJoinTheLastGroup(t *testing.T) {
+	p := Programs[0]
+	for file, groups := range map[string]int{
+		"":                                       1,
+		"# a note\n[" + p.Group + "]\nState=A\n": 1,
+		"\n[" + p.Group + "]\nState=A\n[Other]\nB=1\n": 2,
+	} {
+		got := string(p.AddTo([]byte(file)))
+		if !strings.HasPrefix(got, file) || strings.Count(got, "["+p.Group+"]\n") != groups {
+			t.Errorf("%q became %.120q", file, got)
+		}
+	}
+}
+
 func scan(s, format string, n *int) bool {
 	_, err := fmt.Sscanf(s, format, n)
 	return err == nil

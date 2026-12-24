@@ -2,6 +2,9 @@
 package tests
 
 import (
+	"bytes"
+	"encoding/base64"
+	"encoding/binary"
 	"encoding/json"
 	"encoding/xml"
 	"errors"
@@ -13,6 +16,7 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+	"unicode/utf16"
 )
 
 // each calls check for every file below the repository that has one of the endings.
@@ -101,8 +105,10 @@ func TestPlacesSurviveBeingWritten(t *testing.T) {
 // KConfig silently takes the last of two equal keys and ignores what it does not understand.
 func TestSettings(t *testing.T) {
 	files, err := filepath.Glob("../defaults/xdg/*")
-	more, _ := filepath.Glob("../lookandfeel/*/contents/defaults")
-	files = append(files, more...)
+	for _, others := range []string{"../lookandfeel/*/contents/defaults", "../defaults/skel/.local/state/*"} {
+		more, _ := filepath.Glob(others)
+		files = append(files, more...)
+	}
 	if err != nil || len(files) < 20 {
 		t.Fatalf("%d files, %v", len(files), err)
 	}
@@ -133,6 +139,24 @@ func TestSettings(t *testing.T) {
 				t.Errorf("%s:%d: %q stands there twice", path, n+1, line)
 			}
 			seen[entry] = true
+		}
+	}
+}
+
+// Only Qt can write the layout of a window. A part that is missing in there would be put somewhere else.
+func TestLayoutOfDolphin(t *testing.T) {
+	file, err := os.ReadFile("../defaults/skel/.local/state/dolphinstaterc")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, value, _ := strings.Cut(string(file), "\nState=")
+	layout, err := base64.StdEncoding.DecodeString(strings.TrimSpace(value))
+	if err != nil || !bytes.HasPrefix(layout, []byte{0, 0, 0, 0xff, 0, 0, 0, 0, 0xfd}) {
+		t.Fatalf("this is no layout: %v", err)
+	}
+	for _, part := range []string{"placesDock", "foldersDock", "infoDock", "terminalDock", "mainToolBar"} {
+		if name, _ := binary.Append(nil, binary.BigEndian, utf16.Encode([]rune(part))); !bytes.Contains(layout, name) {
+			t.Errorf("%s is missing", part)
 		}
 	}
 }

@@ -1,0 +1,5 @@
+# The first layout of Dolphin's window. Its side panel is as wide as the longest name of a place needs;
+# the width that Dolphin works out by itself is some pixels too small for its own icons. Dolphin writes
+# this value: to renew it, draw the edge of the panel, close the window and copy the line.
+[State]
+State=AAAA/wAAAAD9AAAAAwAAAAAAAACvAAACjvwCAAAAAvsAAAAWAGYAbwBsAGQAZQByAHMARABvAGMAawAAAAAA/////wAAAAAA////+wAAABQAcABsAGEAYwBlAHMARABvAGMAawEAAAAuAAACjgAAAFMA////AAAAAQAAAAAAAAAA/AIAAAAB+wAAABAAaQBuAGYAbwBEAG8AYwBrAAAAAAD/////AAAAAAD///8AAAADAAAAAAAAAAD8AQAAAAH7AAAAGAB0AGUAcgBtAGkAbgBhAGwARABvAGMAawAAAAAA/////wAAAAAA////AAADiAAAAo4AAAAEAAAABAAAAAgAAAAI/AAAAAEAAAACAAAAAQAAABYAbQBhAGkAbgBUAG8AbwBsAEIAYQByAQAAAAD/////AAAAAAAAAAA=

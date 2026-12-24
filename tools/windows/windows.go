@@ -75,6 +75,15 @@ func (p program) Sizes() []byte {
 	return out.Bytes()
 }
 
+// AddTo adds the sizes to the end of a file. The last group there may be the right one already.
+func (p program) AddTo(file []byte) []byte {
+	sizes, head := p.Sizes(), []byte("\n["+p.Group+"]\n")
+	if at := bytes.LastIndex(file, []byte("\n[")); at >= 0 && bytes.HasPrefix(file[at:], head) {
+		sizes = sizes[len(head):]
+	}
+	return append(file, sizes...)
+}
+
 // on is the size on a screen: larger with a larger one, and always with room around the window.
 func (p program) on(screen size) (w, h float64) {
 	w = min(max(p.best.w, p.best.w*screen.w/2300), screen.w*0.72)

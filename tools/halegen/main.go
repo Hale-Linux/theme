@@ -80,7 +80,7 @@ func run(root, globals string) error {
 		if err != nil && !os.IsNotExist(err) {
 			return err
 		}
-		if err := write(path, append(before, p.Sizes()...)); err != nil {
+		if err := write(path, p.AddTo(before)); err != nil {
 			return err
 		}
 	}
