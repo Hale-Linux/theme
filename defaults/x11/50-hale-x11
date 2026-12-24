@@ -1,0 +1,4 @@
+#!/usr/bin/sh
+# KWin runs this when the first X11 program wakes Xwayland, and waits for its end. Only now the helpers
+# for such programs are of use: old icons in the tray, and the bell.
+exec systemctl --user --no-block start plasma-xembedsniproxy.service plasma-kaccess.service

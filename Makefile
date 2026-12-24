@@ -25,6 +25,11 @@ build: generate
 	install -d $(OUT)/usr/libexec/hale
 	CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o $(OUT)/usr/libexec/hale/hale-mood ./cmd/hale-mood
 	install -D -m644 -t $(OUT)/usr/lib/systemd/user defaults/systemd/hale-mood.path defaults/systemd/hale-mood.service
+	install -D -m755 defaults/x11/50-hale-x11 $(OUT)/etc/xdg/Xwayland-session.d/50-hale-x11
+	for u in xembedsniproxy kaccess; do \
+		install -D -m644 defaults/systemd/x11-only.conf $(OUT)/usr/lib/systemd/user/plasma-$$u.service.d/hale.conf || exit 1; \
+	done
+	install -D -m644 defaults/systemd/no-global-menu.conf $(OUT)/usr/lib/systemd/user/plasma-gmenudbusmenuproxy.service.d/hale.conf
 	install -D -m644 defaults/fontconfig/09-hale-text.conf $(SHARE)/fontconfig/conf.avail/09-hale-text.conf
 	install -d $(OUT)/etc/fonts/conf.d
 	ln -s ../../../usr/share/fontconfig/conf.avail/09-hale-text.conf $(OUT)/etc/fonts/conf.d/09-hale-text.conf
