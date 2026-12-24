@@ -1,4 +1,4 @@
-# the end of a session: all choices, another one chosen, shutting down
+# the end of a session: all choices, another one chosen, shutting down, the countdown stopped by a key
 start kwrite kwrite "$D/taşınma notları.txt"; settle
 # There is no logind here, so a copy of the screen is told that the computer can do everything.
 copy=$HOME/.local/share/plasma/shells
@@ -11,3 +11,4 @@ hands key Right wait 200 key Right wait 4000 & sleep 1; shot moved
 kill $P; sleep 1
 start logout2 /usr/libexec/ksmserver-logout-greeter
 sleep 3; ask promptShutDown; sleep 6; shot shutdown
+hands key Right wait 4000 & sleep 1; shot stopped

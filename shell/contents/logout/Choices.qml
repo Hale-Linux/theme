@@ -18,15 +18,26 @@ FocusScope {
     signal hibernate()
     signal cancel()
 
-    readonly property string title: choosing ? Look.say("Bilgisayar ne yapsın?", "What should the computer do?")
-        : restarting ? Look.say("Bilgisayar yeniden başlıyor", "Restarting")
-        : leaving ? Look.say("Oturum kapanıyor", "Logging out")
-        : Look.say("Bilgisayar kapanıyor", "Shutting down")
+    readonly property string title: {
+        if (choosing) {
+            return Look.say("Bilgisayar ne yapsın?", "What should the computer do?");
+        }
+        // A key has stopped the countdown: now it is a question.
+        if (!Count.running && Count.seconds > 0) {
+            return restarting ? Look.say("Bilgisayar yeniden başlasın mı?", "Restart the computer?")
+                : leaving ? Look.say("Oturum kapansın mı?", "Log out?")
+                : Look.say("Bilgisayar kapansın mı?", "Shut down the computer?");
+        }
+        return restarting ? Look.say("Bilgisayar yeniden başlıyor", "Restarting")
+            : leaving ? Look.say("Oturum kapanıyor", "Logging out")
+            : Look.say("Bilgisayar kapanıyor", "Shutting down");
+    }
 
+    readonly property string rest: Look.say("%1 saniye", Count.seconds === 1 ? "%1 second" : "%1 seconds").arg(Count.seconds)
     readonly property string soon: !Count.running ? ""
-        : restarting ? Look.say("%1 saniye sonra kendiliğinden yeniden başlar.", "It restarts by itself in %1 seconds.").arg(Count.seconds)
-        : leaving ? Look.say("%1 saniye sonra kendiliğinden kapanır.", "It closes by itself in %1 seconds.").arg(Count.seconds)
-        : Look.say("%1 saniye sonra kendiliğinden kapanır.", "It turns off by itself in %1 seconds.").arg(Count.seconds)
+        : restarting ? Look.say("%1 sonra kendiliğinden yeniden başlar.", "It restarts by itself in %1.").arg(rest)
+        : leaving ? Look.say("%1 sonra kendiliğinden kapanır.", "It closes by itself in %1.").arg(rest)
+        : Look.say("%1 sonra kendiliğinden kapanır.", "It turns off by itself in %1.").arg(rest)
 
     // What is different this time, most important first.
     readonly property string warning: {
@@ -100,7 +111,9 @@ FocusScope {
             anchors { left: parent.left; right: parent.right; bottom: ring.top; bottomMargin: 40 }
             wrapMode: Text.WordWrap
             lineHeight: 1.3
-            text: [page.soon, page.warning || Look.say("Kaydetmediğin bir şey varsa programlar önce sorar.", "Programs with unsaved work ask first.")].filter(part => part).join(" ")
+            // One sentence per line, and room for both even without the seconds, so that nothing jumps.
+            height: page.choosing || lineCount > 1 ? implicitHeight : 2 * implicitHeight
+            text: [page.soon, page.warning || Look.say("Kaydetmediğin bir şey varsa programlar önce sorar.", "Programs with unsaved work ask first.")].filter(part => part).join("\n")
             size: 18
             color: Look.ink.text2
             Accessible.role: Accessible.StaticText
