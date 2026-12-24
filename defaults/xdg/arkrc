@@ -1,7 +1,9 @@
+[General]
+ShowSidebar=false
+
 [MainWindow]
 MenuBar=Disabled
 ToolBarsMovable=Disabled
-showInfoPanel=false
 
 [Extraction]
 openDestinationFolderAfterExtraction=true

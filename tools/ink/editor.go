@@ -38,7 +38,7 @@ func (i Inks) Editor() ([]byte, error) {
 		},
 		"editor-colors": hexes(map[string]tokens.Color{
 			"BackgroundColor": i.Paper, "TextSelection": i.Selection,
-			"CurrentLine": i.wash(i.Text, 0.04), "IconBorder": i.Paper, "Separator": i.wash(i.Text, 0.1),
+			"CurrentLine": i.wash(i.Text, 0.04), "IconBorder": i.Paper, "Separator": i.Paper,
 			"LineNumbers": i.wash(i.Quiet, 0.75), "CurrentLineNumber": i.Text2,
 			"BracketMatching": i.wash(i.Accent, 0.3), "CodeFolding": i.wash(i.Accent, 0.2),
 			"SearchHighlight": i.wash(i.Accent, 0.4), "ReplaceHighlight": i.wash(i.Green, 0.4),
