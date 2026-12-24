@@ -35,16 +35,17 @@ var (
 
 // frame gives the line around windows the colour of the design. KWin draws it in the colour of the title line whenever
 // a colour scheme has colours for headers, as ours have. So a design with a coloured line brings two schemes without
-// them, color-schemes/hale-line/{gece,gunduz}.colors, and a rule for all windows makes KWin use the one of the mood.
+// them, color-schemes/hale-line/{gece,gunduz}-*.colors, and a rule for all windows makes KWin use the one of the mood.
 // Other rules of the person stay as they are.
 func frame(d desk, s settings) error {
 	mood := "gece"
 	if s.light() {
 		mood = "gunduz"
 	}
-	want := lineRule + "/" + mood
-	if _, err := os.Stat(filepath.Join(d.data, "color-schemes", want+".colors")); err != nil || !s.hale() {
-		want = ""
+	// KWin keeps what it has read of a scheme, so each has its own name: gece-1a2b3c4d.colors.
+	want := ""
+	if found, _ := filepath.Glob(filepath.Join(d.data, "color-schemes", lineRule, mood+"-*.colors")); len(found) > 0 && s.hale() {
+		want = lineRule + "/" + strings.TrimSuffix(filepath.Base(found[0]), ".colors")
 	}
 	order, have := rules(filepath.Join(d.config, "kwinrulesrc"))
 	listed := slices.Contains(order, lineRule)

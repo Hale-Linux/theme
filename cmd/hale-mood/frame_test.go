@@ -36,13 +36,13 @@ func TestFrame(t *testing.T) {
 	}
 	step("no design", night, "", "1f-2e", 0)
 	dir := filepath.Join(d.data, "color-schemes/hale-line")
-	put(t, filepath.Join(dir, "gece.colors"), "x")
-	put(t, filepath.Join(dir, "gunduz.colors"), "x")
-	step("night", night, "hale-line/gece", "1f-2e,hale-line", 1)
-	step("again", night, "hale-line/gece", "1f-2e,hale-line", 0)
-	step("day", day, "hale-line/gunduz", "1f-2e,hale-line", 1)
+	put(t, filepath.Join(dir, "gece-1.colors"), "x")
+	put(t, filepath.Join(dir, "gunduz-2.colors"), "x")
+	step("night", night, "hale-line/gece-1", "1f-2e,hale-line", 1)
+	step("again", night, "hale-line/gece-1", "1f-2e,hale-line", 0)
+	step("day", day, "hale-line/gunduz-2", "1f-2e,hale-line", 1)
 	step("the colours of somebody else", other, "", "1f-2e", 1)
-	step("back", night, "hale-line/gece", "1f-2e,hale-line", 1)
+	step("back", night, "hale-line/gece-1", "1f-2e,hale-line", 1)
 	if err := os.RemoveAll(dir); err != nil {
 		t.Fatal(err)
 	}
