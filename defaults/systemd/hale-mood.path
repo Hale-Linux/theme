@@ -1,5 +1,5 @@
 [Unit]
-Description=Notice when the desktop changes between day and night
+Description=Notice when the colours of the desktop change
 PartOf=graphical-session.target
 
 [Path]

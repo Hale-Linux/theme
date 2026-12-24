@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/Hale-Linux/theme/tools/gtk"
 	"github.com/Hale-Linux/theme/tools/ink"
 	"github.com/Hale-Linux/theme/tools/qml"
 	"github.com/Hale-Linux/theme/tools/scheme"
@@ -50,6 +51,7 @@ func run(out, globals string) error {
 		}
 		files["share/hale/alacritty/"+i.Mood+".toml"] = i.Terminal()
 	}
+	files["share/hale/gtk-4.0/gtk.css"] = gtk.CSS(t)
 	js, err := qml.Tokens(tokens.Raw())
 	if err != nil {
 		return err

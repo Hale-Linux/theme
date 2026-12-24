@@ -8,8 +8,10 @@ import (
 )
 
 const (
-	night = "[Colors:Window]\nBackgroundNormal=37,40,45\n"
+	night = "[General]\nColorScheme=HaleGece\n\n[Colors:Window]\nBackgroundNormal=37,40,45\n"
 	day   = "[General]\nColorScheme=HaleGunduz\n\n[Colors:View]\nBackgroundNormal=1,1,1\n\n[Colors:Window][$i]\nBackgroundAlternate=1,1,1\nBackgroundNormal[$d]=#faf7f2\n"
+	other = "[General]\nColorScheme=BreezeLight\n\n[Colors:Window]\nBackgroundNormal=239,240,241\n"
+	css   = "/* mark */\n@media x {}\n"
 )
 
 func put(t *testing.T, path, text string) {
@@ -22,26 +24,26 @@ func put(t *testing.T, path, text string) {
 	}
 }
 
-func mood(t *testing.T, home string) string {
+func get(t *testing.T, path string) string {
 	t.Helper()
-	b, err := os.ReadFile(filepath.Join(home, ".local/state/hale/alacritty.toml"))
+	b, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, m := range []string{"gece", "gunduz"} {
-		if strings.Contains(string(b), "\nimport = [\"/usr/share/hale/alacritty/"+m+".toml\"]\n") {
-			return m
-		}
-	}
-	t.Fatalf("unexpected file:\n%s", b)
-	return ""
+	return string(b)
 }
 
-func TestFollow(t *testing.T) {
-	for _, c := range []struct {
-		name                     string
-		own, look, shipped, want string
-	}{
+// at returns the places of a home whose system settings lie in the folder "system" beside it.
+func at(home string) desk {
+	d := find(home, func(name string) string {
+		return map[string]string{"XDG_CONFIG_DIRS": filepath.Join(home, "system") + "::relative"}[name]
+	})
+	d.settings = d.settings[:3] // not those of the computer that runs the test
+	return d
+}
+
+func TestTerminal(t *testing.T) {
+	for _, c := range []struct{ name, own, look, shipped, want string }{
 		{"nothing is known", "", "", "", "gece"},
 		{"only the system", "", "", day, "gunduz"},
 		{"the look is stronger than the system", "", day, night, "gunduz"},
@@ -51,9 +53,6 @@ func TestFollow(t *testing.T) {
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			home := t.TempDir()
-			files := places(home, func(name string) string {
-				return map[string]string{"XDG_CONFIG_DIRS": filepath.Join(home, "system") + "::relative"}[name]
-			})
 			for path, text := range map[string]string{
 				".config/kdeglobals": c.own, ".config/kdedefaults/kdeglobals": c.look, "system/kdeglobals": c.shipped,
 			} {
@@ -61,11 +60,45 @@ func TestFollow(t *testing.T) {
 					put(t, filepath.Join(home, path), text)
 				}
 			}
-			if err := follow(home, files[:3]); err != nil {
+			d := at(home)
+			if err := terminal(d, read(d.settings)); err != nil {
 				t.Fatal(err)
 			}
-			if got := mood(t, home); got != c.want {
-				t.Errorf("got %s, want %s", got, c.want)
+			got := get(t, filepath.Join(home, ".local/state/hale/alacritty.toml"))
+			if !strings.Contains(got, "\nimport = [\"/usr/share/hale/alacritty/"+c.want+".toml\"]\n") {
+				t.Errorf("want %s, got:\n%s", c.want, got)
+			}
+		})
+	}
+}
+
+func TestGTK(t *testing.T) {
+	const own = "window { color: red }\n"
+	for _, c := range []struct{ name, colours, before, want string }{
+		{"new account", night, "", css},
+		{"an older file of ours", day, "/* mark */\nold\n", css},
+		{"a file of the person stays", night, own, own},
+		{"other colours, no file", other, "", ""},
+		{"other colours take ours away", other, css, "/* mark */\n"},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			home, shared := t.TempDir(), t.TempDir()
+			path := filepath.Join(home, ".config/gtk-4.0/gtk.css")
+			put(t, filepath.Join(shared, "gtk-4.0/gtk.css"), css)
+			put(t, filepath.Join(home, ".config/kdeglobals"), c.colours)
+			if c.before != "" {
+				put(t, path, c.before)
+			}
+			d := at(home)
+			if err := gtk4(d, read(d.settings), shared); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := os.Stat(path); c.want == "" {
+				if !os.IsNotExist(err) {
+					t.Error("a file was written")
+				}
+			} else if got := get(t, path); got != c.want {
+				t.Errorf("got %q, want %q", got, c.want)
 			}
 		})
 	}
@@ -73,46 +106,44 @@ func TestFollow(t *testing.T) {
 
 // The terminal reloads whenever the file is written, so nothing may happen without a change.
 func TestWritesOnlyChanges(t *testing.T) {
-	home := t.TempDir()
-	put(t, filepath.Join(home, ".config/kdeglobals"), day)
-	files := []string{filepath.Join(home, ".config/kdeglobals")}
-	path := filepath.Join(home, ".local/state/hale/alacritty.toml")
-	if err := follow(home, files); err != nil {
-		t.Fatal(err)
+	path := filepath.Join(t.TempDir(), "new/file")
+	var before os.FileInfo
+	for i, text := range []string{"a", "a", "b"} {
+		if err := replace(path, []byte(text)); err != nil {
+			t.Fatal(err)
+		}
+		now, err := os.Stat(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if i > 0 && os.SameFile(before, now) != (i == 1) {
+			t.Errorf("step %d: the file was written without a change, or not written with one", i)
+		}
+		before = now
 	}
-	first, err := os.Stat(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := follow(home, files); err != nil {
-		t.Fatal(err)
-	}
-	second, err := os.Stat(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !os.SameFile(first, second) || !first.ModTime().Equal(second.ModTime()) {
-		t.Error("the file was written again without a change")
-	}
-	if left, _ := filepath.Glob(filepath.Join(home, ".local/state/hale/.*")); len(left) > 0 {
+	if left, _ := filepath.Glob(filepath.Join(filepath.Dir(path), ".*")); len(left) > 0 {
 		t.Errorf("left behind: %v", left)
 	}
 }
 
-func TestPlaces(t *testing.T) {
-	got := places("/home/x", func(string) string { return "" })
-	if got[0] != "/home/x/.config/kdeglobals" || got[1] != "/home/x/.config/kdedefaults/kdeglobals" || got[len(got)-1] != "/etc/xdg/kdeglobals" {
-		t.Errorf("unexpected order: %v", got)
+func TestFind(t *testing.T) {
+	d := find("/home/x", func(string) string { return "" })
+	s := d.settings
+	if s[0] != "/home/x/.config/kdeglobals" || s[1] != "/home/x/.config/kdedefaults/kdeglobals" || s[len(s)-1] != "/etc/xdg/kdeglobals" {
+		t.Errorf("unexpected order: %v", s)
+	}
+	if d = find("/home/x", func(string) string { return "/c" }); d.config != "/c" {
+		t.Errorf("XDG_CONFIG_HOME is ignored: %v", d.config)
 	}
 }
 
 func TestColour(t *testing.T) {
 	for _, bad := range []string{"", "1,2", "1,2,300", "-1,2,3", "#12345", "#gggggg", "a,b,c"} {
-		if _, _, _, err := colour(bad); err == nil {
+		if _, err := colour(bad); err == nil {
 			t.Errorf("%q was accepted", bad)
 		}
 	}
-	if r, g, b, err := colour("250, 247,242,255"); err != nil || r != 250 || g != 247 || b != 242 {
-		t.Errorf("got %d %d %d %v", r, g, b, err)
+	if c, err := colour("250, 247,242,255"); err != nil || c != [3]int{250, 247, 242} {
+		t.Errorf("got %v %v", c, err)
 	}
 }

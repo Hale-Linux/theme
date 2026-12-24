@@ -1,5 +1,5 @@
 [Unit]
-Description=Give the terminal the colours of day or night
+Description=Hand the colours of the desktop to programs that do not follow it
 # KDE writes its settings several times in a row; none of these may be missed.
 StartLimitIntervalSec=0
 

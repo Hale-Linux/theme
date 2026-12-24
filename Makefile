@@ -28,6 +28,8 @@ build: generate
 	install -d $(OUT)/usr/libexec/hale
 	CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o $(OUT)/usr/libexec/hale/hale-mood ./cmd/hale-mood
 	install -D -m644 -t $(OUT)/usr/lib/systemd/user defaults/systemd/hale-mood.path defaults/systemd/hale-mood.service
+	install -D -m644 defaults/flatpak/global $(SHARE)/hale/flatpak/global
+	install -D -m644 defaults/flatpak/hale-flatpak.conf $(OUT)/usr/lib/tmpfiles.d/hale-flatpak.conf
 	install -D -m644 defaults/environment.d/60-hale.conf $(OUT)/usr/lib/environment.d/60-hale.conf
 	install -D -m644 defaults/plasma-env/00-hale.sh $(OUT)/etc/xdg/plasma-workspace/env/00-hale.sh
 
@@ -40,6 +42,8 @@ check: build
 	go vet ./...
 	go test ./...
 	tests/lint.sh
+	@# HALE_TREE is an unpacked system with Plasma, seen from here.
+	if [ -n "$(HALE_TREE)" ]; then go run ./tests/keys $(HALE_TREE) $$(find defaults/xdg -type f); fi
 
 install: build
 	install -d $(DESTDIR)$(PREFIX) $(DESTDIR)/etc
