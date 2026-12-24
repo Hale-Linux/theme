@@ -3,6 +3,6 @@ loadTemplate("org.halelinux.strip.layout");
 if (panels().length === 0) { // nobody should start without a panel
     loadTemplate("org.kde.plasma.desktop.defaultPanel");
 }
-for (const desktop of desktopsForActivity(currentActivity())) {
+for (const desktop of desktops()) {
     desktop.wallpaperPlugin = "org.halelinux.wallpaper";
 }
