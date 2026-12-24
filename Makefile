@@ -25,6 +25,9 @@ build: generate
 	install -d $(OUT)/usr/libexec/hale
 	CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o $(OUT)/usr/libexec/hale/hale-mood ./cmd/hale-mood
 	install -D -m644 -t $(OUT)/usr/lib/systemd/user defaults/systemd/hale-mood.path defaults/systemd/hale-mood.service
+	install -D -m644 defaults/fontconfig/09-hale-text.conf $(SHARE)/fontconfig/conf.avail/09-hale-text.conf
+	install -d $(OUT)/etc/fonts/conf.d
+	ln -s ../../../usr/share/fontconfig/conf.avail/09-hale-text.conf $(OUT)/etc/fonts/conf.d/09-hale-text.conf
 	install -D -m644 defaults/flatpak/global $(SHARE)/hale/flatpak/global
 	install -D -m644 defaults/flatpak/hale-flatpak.conf $(OUT)/usr/lib/tmpfiles.d/hale-flatpak.conf
 	install -D -m644 defaults/environment.d/60-hale.conf $(OUT)/usr/lib/environment.d/60-hale.conf
