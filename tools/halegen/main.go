@@ -1,7 +1,7 @@
 // Command halegen writes the parts of the theme that follow from tokens.json: colour schemes, the
 // Plasma style, the colours of the text editor and the terminal, the values for QML files.
 //
-//	halegen -out build/root/usr -kdeglobals build/kdeglobals.colors
+//	halegen -root build/root -kdeglobals build/kdeglobals.colors
 package main
 
 import (
@@ -16,23 +16,24 @@ import (
 	"github.com/Hale-Linux/theme/tools/scheme"
 	"github.com/Hale-Linux/theme/tools/style"
 	"github.com/Hale-Linux/theme/tools/tokens"
+	"github.com/Hale-Linux/theme/tools/windows"
 )
 
 func main() {
-	out := flag.String("out", "build/usr", "directory that stands for /usr")
+	root := flag.String("root", "build/root", "directory that stands for /")
 	globals := flag.String("kdeglobals", "", "also write the colours of the night scheme there, without its name")
 	flag.Parse()
 	if flag.NArg() > 0 {
 		fmt.Fprintln(os.Stderr, "halegen: unexpected argument", flag.Arg(0))
 		os.Exit(64)
 	}
-	if err := run(*out, *globals); err != nil {
+	if err := run(*root, *globals); err != nil {
 		fmt.Fprintln(os.Stderr, "halegen:", err)
 		os.Exit(1)
 	}
 }
 
-func run(out, globals string) error {
+func run(root, globals string) error {
 	t, err := tokens.Load()
 	if err != nil {
 		return err
@@ -64,12 +65,25 @@ func run(out, globals string) error {
 		files["share/plasma/"+dir+"/tokens.js"] = js
 	}
 	for name, data := range files {
-		if err := write(filepath.Join(out, filepath.FromSlash(name)), data); err != nil {
+		if err := write(filepath.Join(root, "usr", filepath.FromSlash(name)), data); err != nil {
 			return err
 		}
 	}
 	if globals != "" {
-		return write(globals, schemes[0].Colors())
+		if err := write(globals, schemes[0].Colors()); err != nil {
+			return err
+		}
+	}
+	// These belong to files that are partly written by hand, or to none.
+	for _, p := range windows.Programs {
+		path := filepath.Join(root, filepath.FromSlash(p.File))
+		before, err := os.ReadFile(path)
+		if err != nil && !os.IsNotExist(err) {
+			return err
+		}
+		if err := write(path, append(before, p.Sizes()...)); err != nil {
+			return err
+		}
 	}
 	return nil
 }

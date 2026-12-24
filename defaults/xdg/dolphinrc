@@ -8,36 +8,13 @@ ShowSelectionToggle=true
 [MainWindow]
 MenuBar=Disabled
 ToolBarsMovable=Disabled
-# The first size on the usual screens; KDE's own is small everywhere. Afterwards the person's size counts.
-1280x720 screen: Width=900
-1280x720 screen: Height=540
-1280x800 screen: Width=920
-1280x800 screen: Height=580
-1366x768 screen: Width=960
-1366x768 screen: Height=580
-1440x900 screen: Width=980
-1440x900 screen: Height=640
-1536x864 screen: Width=1000
-1536x864 screen: Height=640
-1600x900 screen: Width=1020
-1600x900 screen: Height=660
-1680x1050 screen: Width=1060
-1680x1050 screen: Height=700
-1920x1080 screen: Width=1080
-1920x1080 screen: Height=700
-1920x1200 screen: Width=1080
-1920x1200 screen: Height=740
-2560x1440 screen: Width=1200
-2560x1440 screen: Height=800
-2560x1600 screen: Width=1200
-2560x1600 screen: Height=840
 
 [DetailsMode]
 ExpandableFolders=false
 IconSize=22
 PreviewSize=32
-LeftPadding=0
-RightPadding=0
+LeftPadding=8
+RightPadding=8
 
 [ContextMenu]
 ShowSortBy=false

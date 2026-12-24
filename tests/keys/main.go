@@ -25,7 +25,7 @@ var places = []string{
 }
 
 // Names that programs put together at run time.
-var built = regexp.MustCompile(`^(\d+x\d+ screen: (Width|Height)|.*Enabled|Toolbar .*|MainWindow\d+ Settings|Module-.*|Containments|\d+)$`)
+var built = regexp.MustCompile(`^(.*Enabled|Toolbar .*|MainWindow\d+ Settings|Module-.*|Containments|\d+)$`)
 
 func main() {
 	if len(os.Args) < 3 {

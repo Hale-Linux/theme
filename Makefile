@@ -9,8 +9,6 @@ SHELL_PACKAGE := $(SHARE)/plasma/shells/org.halelinux.desktop
 build: generate
 	@# The defaults: KDE's cascade needs the colours of the scheme in kdeglobals itself, because
 	@# programs that start before the session has written them (greeter, first start) read them there.
-	install -d $(SHARE)/hale/xdg
-	cp -r defaults/xdg/. $(SHARE)/hale/xdg/
 	cat build/kdeglobals.colors >> $(SHARE)/hale/xdg/kdeglobals
 	for m in gece gunduz; do \
 		d=$(SHARE)/plasma/look-and-feel/org.halelinux.$$m.desktop; \
@@ -24,7 +22,6 @@ build: generate
 	install -d $(SHARE)/kwin/tabbox/hale && cp -r switcher/. $(SHARE)/kwin/tabbox/hale/
 	install -D -m644 defaults/kxmlgui5/dolphin/dolphinui.rc $(SHARE)/kxmlgui5/dolphin/dolphinui.rc
 	install -D -m644 defaults/alacritty/alacritty.toml $(OUT)/etc/alacritty/alacritty.toml
-	install -d $(OUT)/etc/skel && cp -r defaults/skel/. $(OUT)/etc/skel/
 	install -d $(OUT)/usr/libexec/hale
 	CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o $(OUT)/usr/libexec/hale/hale-mood ./cmd/hale-mood
 	install -D -m644 -t $(OUT)/usr/lib/systemd/user defaults/systemd/hale-mood.path defaults/systemd/hale-mood.service
@@ -35,7 +32,9 @@ build: generate
 
 generate:
 	rm -rf $(OUT)
-	go run ./tools/halegen -out $(OUT)/usr -kdeglobals build/kdeglobals.colors
+	install -d $(SHARE)/hale/xdg && cp -r defaults/xdg/. $(SHARE)/hale/xdg/
+	install -d $(OUT)/etc/skel && cp -r defaults/skel/. $(OUT)/etc/skel/
+	go run ./tools/halegen -root $(OUT) -kdeglobals build/kdeglobals.colors
 
 check: build
 	@test -z "$$(gofmt -l cmd tools tests)" || { echo "gofmt:"; gofmt -l cmd tools tests; exit 1; }
