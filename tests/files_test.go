@@ -1,0 +1,146 @@
+// Package tests checks the files of this repository that are written by hand.
+package tests
+
+import (
+	"encoding/json"
+	"encoding/xml"
+	"errors"
+	"io"
+	"io/fs"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"regexp"
+	"strings"
+	"testing"
+)
+
+// each calls check for every file below the repository that has one of the endings.
+func each(t *testing.T, endings string, check func(t *testing.T, path string, data []byte)) {
+	t.Helper()
+	seen := 0
+	err := filepath.WalkDir("..", func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if d.IsDir() {
+			if d.Name() == ".git" || d.Name() == "build" {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		ending := filepath.Ext(d.Name())
+		if ending == "" || !strings.Contains(endings+" ", ending+" ") {
+			return nil
+		}
+		seen++
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		t.Run(strings.TrimPrefix(path, "../"), func(t *testing.T) { check(t, path, data) })
+		return nil
+	})
+	if err != nil || seen == 0 {
+		t.Fatalf("%d files, %v", seen, err)
+	}
+}
+
+func TestPackagesDescribeThemselvesInBothLanguages(t *testing.T) {
+	each(t, ".json", func(t *testing.T, path string, data []byte) {
+		var file struct {
+			KPlugin map[string]any
+		}
+		if err := json.Unmarshal(data, &file); err != nil {
+			t.Fatal(err)
+		}
+		if filepath.Base(path) != "metadata.json" || strings.Contains(path, "/gallery/") {
+			return
+		}
+		for _, key := range []string{"Id", "Name", "Description", "Description[tr]", "Version"} {
+			if s, _ := file.KPlugin[key].(string); s == "" {
+				t.Errorf("no %s", key)
+			}
+		}
+	})
+}
+
+func TestXML(t *testing.T) {
+	each(t, ".rc .xbel .svg", wellFormed)
+	data, err := os.ReadFile("../defaults/fontconfig/09-hale-text.conf")
+	if err != nil {
+		t.Fatal(err)
+	}
+	wellFormed(t, "09-hale-text.conf", data)
+}
+
+func wellFormed(t *testing.T, _ string, data []byte) {
+	in := xml.NewDecoder(strings.NewReader(string(data)))
+	in.Strict = true
+	for {
+		if _, err := in.Token(); errors.Is(err, io.EOF) {
+			return
+		} else if err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+// KDE writes its own first line before whatever stands in front of the first tag. A comment there makes
+// a file that nobody can read any more, and Dolphin loses its places.
+func TestPlacesSurviveBeingWritten(t *testing.T) {
+	data, err := os.ReadFile("../defaults/skel/.local/share/user-places.xbel")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !regexp.MustCompile(`^<\?xml [^>]*\?>\n<!DOCTYPE xbel>\n<xbel `).Match(data) {
+		t.Error("something stands between the document type and <xbel>")
+	}
+}
+
+// KConfig silently takes the last of two equal keys and ignores what it does not understand.
+func TestSettings(t *testing.T) {
+	files, err := filepath.Glob("../defaults/xdg/*")
+	more, _ := filepath.Glob("../lookandfeel/*/contents/defaults")
+	files = append(files, more...)
+	if err != nil || len(files) < 20 {
+		t.Fatalf("%d files, %v", len(files), err)
+	}
+	for _, path := range files {
+		data, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		group, seen := "", map[string]bool{}
+		for n, line := range strings.Split(string(data), "\n") {
+			entry := line
+			switch {
+			case line == "" || line[0] == '#':
+				continue
+			case line[0] == '[':
+				group = line
+				if !strings.HasSuffix(line, "]") {
+					t.Errorf("%s:%d: %q is not a group", path, n+1, line)
+				}
+			default:
+				key, _, ok := strings.Cut(line, "=")
+				if !ok || key == "" || strings.TrimSpace(line) != line {
+					t.Errorf("%s:%d: %q is not a setting", path, n+1, line)
+				}
+				entry = group + key
+			}
+			if seen[entry] {
+				t.Errorf("%s:%d: %q stands there twice", path, n+1, line)
+			}
+			seen[entry] = true
+		}
+	}
+}
+
+func TestShellScripts(t *testing.T) {
+	each(t, ".sh", func(t *testing.T, path string, _ []byte) {
+		if out, err := exec.Command("bash", "-n", path).CombinedOutput(); err != nil {
+			t.Errorf("%s", out)
+		}
+	})
+}

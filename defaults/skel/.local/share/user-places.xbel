@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE xbel>
-<!-- The places of a new account. Dolphin adds home, documents and the rest by itself; the recent files
-     are here only to hide their group, which "Show hidden places" brings back. -->
 <xbel xmlns:bookmark="http://www.freedesktop.org/standards/desktop-bookmarks" xmlns:kdepriv="http://www.kde.org/kdepriv" xmlns:mime="http://www.freedesktop.org/standards/shared-mime-info">
+ <!-- The places of a new account. Dolphin adds home, documents and the rest by itself; the recent files
+      are here only to hide their group, which "Show hidden places" brings back. Before the first tag a
+      comment would break the file as soon as KDE writes it. -->
  <info>
   <metadata owner="http://www.kde.org">
    <withRecentlyUsed>true</withRecentlyUsed>
