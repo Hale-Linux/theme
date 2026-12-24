@@ -7,6 +7,13 @@ Column {
     id: time
 
     property int size: 128
+    readonly property string hour: Qt.formatTime(clock.dateTime, Qt.locale(), Locale.ShortFormat)
+
+    // Without "am" and "pm", as on other large clocks: the window tells morning from evening.
+    function bare(full: string): string {
+        const mark = [Qt.locale().amText, Qt.locale().pmText].find(text => text !== "" && full.includes(text));
+        return mark === undefined ? full : full.replace(mark, "").trim();
+    }
 
     PlasmaClock.Clock {
         id: clock
@@ -14,7 +21,7 @@ Column {
 
     Text {
         anchors.horizontalCenter: parent.horizontalCenter
-        text: Qt.formatTime(clock.dateTime, Qt.locale(), Locale.ShortFormat)
+        text: time.bare(time.hour)
         textFormat: Text.PlainText
         color: Look.ink.text
         font.family: Look.type.heading
@@ -24,7 +31,7 @@ Column {
         lineHeight: 1
         renderType: Text.NativeRendering // sharper than distance fields at this size
         Accessible.role: Accessible.StaticText
-        Accessible.name: text
+        Accessible.name: time.hour
     }
     Text {
         anchors.horizontalCenter: parent.horizontalCenter
