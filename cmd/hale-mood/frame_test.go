@@ -8,54 +8,44 @@ import (
 
 func TestFrame(t *testing.T) {
 	d := at(t.TempDir())
-	globals := filepath.Join(d.config, "kdeglobals")
-	now := map[string]string{}
-	writes := 0
-	old := writeSetting
-	t.Cleanup(func() { writeSetting = old })
-	in := night
-	save := func() {
-		text := in + "\n[WM]\n"
-		for k, v := range now {
-			text += k + "=" + v + "\n"
+	now := map[string]string{"General/rules": "1f-2e", "1f-2e/above": "true"}
+	told := 0
+	write, tell := writeRule, tellKWin
+	t.Cleanup(func() { writeRule, tellKWin = write, tell })
+	tellKWin = func() { told++ }
+	writeRule = func(group, key, value string) error {
+		now[group+"/"+key] = value
+		text := "[General]\nrules=" + now["General/rules"] + "\n\n[1f-2e]\nabove=true\n"
+		if s := now["hale-line/decocolor"]; s != "" {
+			text += "\n[hale-line]\ndecocolor=" + s + "\ndecocolorrule=" + now["hale-line/decocolorrule"] + "\n"
 		}
-		put(t, globals, text)
-	}
-	writeSetting = func(key, value string) error {
-		writes++
-		now[key] = value
-		if value == "" {
-			delete(now, key)
-		}
-		save()
+		put(t, filepath.Join(d.config, "kwinrulesrc"), text)
 		return nil
 	}
-	step := func(name, colours, active, inactive string, count int) {
+	put(t, filepath.Join(d.config, "kwinrulesrc"), "[General]\nrules=1f-2e\n\n[1f-2e]\nabove=true\n")
+	step := func(name, colours, scheme, order string, news int) {
 		t.Helper()
-		in, writes = colours, 0
-		save()
+		told = 0
+		put(t, filepath.Join(d.config, "kdeglobals"), colours)
 		if err := frame(d, read(d.settings)); err != nil {
 			t.Fatal(name, err)
 		}
-		if now["frame"] != active || now["inactiveFrame"] != inactive || writes != count {
-			t.Errorf("%s: %v, %d writes", name, now, writes)
+		if now["hale-line/decocolor"] != scheme || now["General/rules"] != order || told != news {
+			t.Errorf("%s: %v, told %d times", name, now, told)
 		}
 	}
-	step("no design", night, "", "", 0)
-	put(t, d.own("frame"), "gece 1,2,3 4,5,6\ngunduz 7,8,9 1,1,1\n")
-	step("night", night, "1,2,3", "4,5,6", 2)
-	step("again", night, "1,2,3", "4,5,6", 0)
-	step("day", day, "7,8,9", "1,1,1", 2)
-	step("the colours of somebody else", other, "", "", 2)
-	step("back", night, "1,2,3", "4,5,6", 2)
-	now["frame"] = "9,9,9"
-	step("chosen elsewhere", day, "9,9,9", "1,1,1", 1)
-	if err := os.Remove(d.own("frame")); err != nil {
+	step("no design", night, "", "1f-2e", 0)
+	dir := filepath.Join(d.data, "color-schemes/hale-line")
+	put(t, filepath.Join(dir, "gece.colors"), "x")
+	put(t, filepath.Join(dir, "gunduz.colors"), "x")
+	step("night", night, "hale-line/gece", "1f-2e,hale-line", 1)
+	step("again", night, "hale-line/gece", "1f-2e,hale-line", 0)
+	step("day", day, "hale-line/gunduz", "1f-2e,hale-line", 1)
+	step("the colours of somebody else", other, "", "1f-2e", 1)
+	step("back", night, "hale-line/gece", "1f-2e,hale-line", 1)
+	if err := os.RemoveAll(dir); err != nil {
 		t.Fatal(err)
 	}
-	step("the design is gone", day, "9,9,9", "", 1)
-	if _, err := os.Stat(filepath.Join(d.home, ".local/state/hale/frame")); !os.IsNotExist(err) {
-		t.Error("the note is left behind")
-	}
-	step("and nothing after that", night, "9,9,9", "", 0)
+	step("the design is gone", day, "", "1f-2e", 1)
+	step("and nothing after that", night, "", "1f-2e", 0)
 }

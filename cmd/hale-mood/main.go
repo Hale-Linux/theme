@@ -40,6 +40,7 @@ func main() {
 // desk is where the settings of one person lie.
 type desk struct {
 	home, config string
+	data         string
 	settings     []string // the files that can hold KDE's colours, the strongest first
 }
 
@@ -47,6 +48,9 @@ func find(home string, env func(string) string) desk {
 	d := desk{home: home, config: env("XDG_CONFIG_HOME")}
 	if !filepath.IsAbs(d.config) {
 		d.config = filepath.Join(home, ".config")
+	}
+	if d.data = env("XDG_DATA_HOME"); !filepath.IsAbs(d.data) {
+		d.data = filepath.Join(home, ".local/share")
 	}
 	// The second is where Plasma keeps what a look-and-feel brings along.
 	dirs := []string{d.config, filepath.Join(d.config, "kdedefaults")}
