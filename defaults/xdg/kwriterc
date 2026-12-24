@@ -3,6 +3,7 @@
 [General]
 Show Menu Bar=false
 Show Url Nav Bar=false
+Show welcome view for new window=false
 
 [KTextEditor Renderer]
 Text Font=Inter,12,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
