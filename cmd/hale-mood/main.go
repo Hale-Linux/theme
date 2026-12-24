@@ -29,7 +29,7 @@ func main() {
 	if err == nil {
 		d := find(home, os.Getenv)
 		settings := read(d.settings)
-		err = errors.Join(terminal(d, settings), gtk4(d, settings, shared), wallpapers(d))
+		err = errors.Join(terminal(d, settings), gtk4(d, settings, shared), wallpapers(d), frame(d, settings))
 	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "hale-mood:", err)

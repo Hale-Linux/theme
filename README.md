@@ -14,7 +14,7 @@ offers. No packaged file is changed.
 | `defaults/skel/` | `/etc/skel` | what KDE only reads from the home directory: places, views, sizes |
 | `defaults/kxmlgui5/` | `/usr/share/kxmlgui5` | Dolphin's toolbar, a copy; `make check` says when Dolphin has changed |
 | `defaults/fontconfig`, `flatpak` | `/etc/fonts`, `/usr/share/hale/flatpak` | smooth text without coloured edges, colours for Flatpaks |
-| `cmd/hale-mood` | `/usr/libexec/hale/hale-mood` | tells the terminal and GTK 4 about day and night, with the colours of the person's design if there is one, and lets the page for wallpapers find those of Hale; two user units start it |
+| `cmd/hale-mood` | `/usr/libexec/hale/hale-mood` | tells the terminal and GTK 4 about day and night, with the colours of the person's design if there is one, colours the line around windows, and lets the page for wallpapers find those of Hale; two user units start it |
 
 Colours, sizes and the ring are defined in the brand repository. `tools/tokens/tokens.json` is a copy;
 `make check` compares the two when the repositories lie side by side.
