@@ -28,10 +28,12 @@ func main() {
 	}
 	home, err := os.UserHomeDir()
 	if err == nil {
-		defer alone(os.Getenv("XDG_RUNTIME_DIR"))()
+		session := os.Getenv("XDG_RUNTIME_DIR")
+		defer alone(session)()
 		d := find(home, os.Getenv)
 		err = settle(d, func(s settings) error {
-			return errors.Join(terminal(d, s), gtk4(d, s, shared), wallpapers(d), frame(d, s), follow(s, gsettings))
+			return errors.Join(terminal(d, s), gtk4(d, s, shared), wallpapers(d), frame(d, s), follow(s, gsettings),
+				redraw(d, s, session, playInKWin))
 		})
 	}
 	if err != nil {
