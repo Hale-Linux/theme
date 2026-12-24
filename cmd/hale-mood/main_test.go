@@ -1,10 +1,13 @@
 package main
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/Hale-Linux/theme/tools/gtk"
 )
 
 const (
@@ -147,5 +150,59 @@ func TestColour(t *testing.T) {
 	}
 	if c, err := colour("250, 247,242,255"); err != nil || c != [3]int{250, 247, 242} {
 		t.Errorf("got %v %v", c, err)
+	}
+}
+
+// What hale-design made for a person goes before what Hale delivers.
+func TestDesignOfAPerson(t *testing.T) {
+	home, shared := t.TempDir(), t.TempDir()
+	d := at(home)
+	put(t, filepath.Join(shared, "gtk-4.0/gtk.css"), gtk.Mark+"\nhale\n")
+	put(t, filepath.Join(home, ".config/kdeglobals"), day)
+	put(t, d.own("gunduz.toml"), "")
+	put(t, d.own("gtk.css"), gtk.Mark+"\nmine\n")
+	s := read(d.settings)
+	if err := errors.Join(terminal(d, s), gtk4(d, s, shared)); err != nil {
+		t.Fatal(err)
+	}
+	want := "import = [\"/usr/share/hale/alacritty/gunduz.toml\", \"" + d.own("gunduz.toml") + "\"]"
+	if got := get(t, filepath.Join(home, ".local/state/hale/alacritty.toml")); !strings.Contains(got, want) {
+		t.Errorf("%s", got)
+	}
+	if got := get(t, filepath.Join(home, ".config/gtk-4.0/gtk.css")); got != gtk.Mark+"\nmine\n" {
+		t.Errorf("%s", got)
+	}
+	// Taken back, everything is as delivered.
+	for _, name := range []string{"gunduz.toml", "gtk.css"} {
+		if err := os.Remove(d.own(name)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := errors.Join(terminal(d, s), gtk4(d, s, shared)); err != nil {
+		t.Fatal(err)
+	}
+	if got := get(t, filepath.Join(home, ".local/state/hale/alacritty.toml")); strings.Contains(got, "look/") {
+		t.Errorf("%s", got)
+	}
+	if got := get(t, filepath.Join(home, ".config/gtk-4.0/gtk.css")); got != gtk.Mark+"\nhale\n" {
+		t.Errorf("%s", got)
+	}
+}
+
+func TestWallpaperPage(t *testing.T) {
+	d := at(t.TempDir())
+	const kde, hale = "plasma-org.kde.plasma.desktop-appletsrc", "plasma-org.halelinux.desktop-appletsrc"
+	for range 2 {
+		if err := wallpapers(d); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if to, err := os.Readlink(filepath.Join(d.config, kde)); err != nil || to != hale {
+		t.Errorf("%s %v", to, err)
+	}
+	d = at(t.TempDir())
+	put(t, filepath.Join(d.config, kde), "mine")
+	if err := wallpapers(d); err != nil || get(t, filepath.Join(d.config, kde)) != "mine" {
+		t.Error("a file of the person was touched", err)
 	}
 }

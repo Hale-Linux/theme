@@ -6,7 +6,7 @@ offers. No packaged file is changed.
 | here | becomes | what it is |
 |---|---|---|
 | `tools/` | | Go programs that write what follows from `tokens.json`: colour schemes, the Plasma style, the themes of the text editor, GTK colours, the first sizes of windows |
-| `lookandfeel/` | `/usr/share/plasma/look-and-feel/org.halelinux.{gece,gunduz}.desktop` | the two moods, with the closing ring as start screen |
+| `lookandfeel/` | `/usr/share/plasma/look-and-feel/org.halelinux.{gece,gunduz}.desktop` | the two moods, with the sign of Hale as start screen: its ring closes while the session starts |
 | `shell/` | `/usr/share/plasma/shells/org.halelinux.desktop` | the shell package: lock screen and end of the session; the rest falls back to Plasma's |
 | `switcher/` | `/usr/share/kwin/tabbox/hale` | Alt+Tab |
 | `style/`, `tools/style/` | `/usr/share/plasma/desktoptheme/hale` | sheets, buttons, lines, sliders, tray; the colours come from the scheme |
@@ -14,7 +14,7 @@ offers. No packaged file is changed.
 | `defaults/skel/` | `/etc/skel` | what KDE only reads from the home directory: places, views, sizes |
 | `defaults/kxmlgui5/` | `/usr/share/kxmlgui5` | Dolphin's toolbar, a copy; `make check` says when Dolphin has changed |
 | `defaults/fontconfig`, `flatpak` | `/etc/fonts`, `/usr/share/hale/flatpak` | smooth text without coloured edges, colours for Flatpaks |
-| `cmd/hale-mood` | `/usr/libexec/hale/hale-mood` | tells the terminal and GTK 4 about day and night; two user units start it |
+| `cmd/hale-mood` | `/usr/libexec/hale/hale-mood` | tells the terminal and GTK 4 about day and night, with the colours of the person's design if there is one, and lets the page for wallpapers find those of Hale; two user units start it |
 
 Colours, sizes and the ring are defined in the brand repository. `tools/tokens/tokens.json` is a copy;
 `make check` compares the two when the repositories lie side by side.
@@ -25,10 +25,30 @@ KDE programs read defaults in this order, the first one wins: `~/.config`, `/etc
 owner of the computer), `/usr/share/hale/xdg` (this repository), `/etc/xdg`, Fedora's defaults.
 `/usr/lib/environment.d/60-hale.conf` sets that up.
 
-Day and night follow the clock (`defaults/xdg/knighttimerc`). By hand:
+## Night, day, or by the clock
 
-    plasma-apply-lookandfeel -a org.halelinux.gece.desktop      # or gunduz; turns the clock off
+A person chooses in the installer. Without a choice it is night and stays so. The first start of the computer writes
+the choice into `~/.config/kdeglobals` before the first login, and nothing else is needed: before it shows its first
+picture, Plasma reads the look from there and makes colours, icons, pointer and start screen from it.
+
+| choice | group `[KDE]` |
+|---|---|
+| night | `AutomaticLookAndFeel=false`, `LookAndFeelPackage=org.halelinux.gece.desktop` |
+| day | `AutomaticLookAndFeel=false`, `LookAndFeelPackage=org.halelinux.gunduz.desktop` |
+| by the clock | `AutomaticLookAndFeel=true` |
+
+With the last one Plasma finds out at the login whether it is night, with the hours of `defaults/xdg/knighttimerc`.
+Night or day chosen later ends the clock for good. By hand:
+
+    plasma-apply-lookandfeel -a org.halelinux.gece.desktop      # or gunduz
     kwriteconfig6 --file kdeglobals --group KDE --key AutomaticLookAndFeel true
+
+## The design of a person
+
+`hale-design` (repository design) makes a look of its own from a few colours. It uses `tools/scheme`, `tools/gtk`,
+`tools/ink` and `tools/qml`, and puts the results under the same names into the home folder, where KDE looks first:
+`HaleGece` and `HaleGunduz`, `org.halelinux.gece.desktop` and `gunduz`. So whatever switches between day and night
+does not have to know about designs.
 
 ## Building
 

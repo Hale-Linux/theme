@@ -29,7 +29,7 @@ func main() {
 	if err == nil {
 		d := find(home, os.Getenv)
 		settings := read(d.settings)
-		err = errors.Join(terminal(d, settings), gtk4(d, settings, shared))
+		err = errors.Join(terminal(d, settings), gtk4(d, settings, shared), wallpapers(d))
 	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "hale-mood:", err)
@@ -68,8 +68,36 @@ func terminal(d desk, s settings) error {
 	if s.light() {
 		mood = "gunduz"
 	}
+	files := fmt.Sprintf("%q", shared+"/alacritty/"+mood+".toml")
+	// The terminal of the design of a person comes last, so it wins. hale-design writes it.
+	if own := d.own(mood + ".toml"); exists(own) {
+		files += fmt.Sprintf(", %q", own)
+	}
 	return replace(filepath.Join(d.home, ".local/state/hale/alacritty.toml"), fmt.Appendf(nil,
-		"# Day or night, written by hale-mood when the colours of the desktop change.\n[general]\nimport = [\"%s/alacritty/%s.toml\"]\n", shared, mood))
+		"# Day or night, written by hale-mood when the colours of the desktop change.\n[general]\nimport = [%s]\n", files))
+}
+
+// own is where hale-design puts what belongs to the design of the person.
+func (d desk) own(name string) string { return filepath.Join(d.home, ".local/state/hale/look", name) }
+
+func exists(path string) bool {
+	_, err := os.Stat(path)
+	return err == nil
+}
+
+// wallpapers helps the page "Wallpaper" of the system settings. It reads which wallpaper there is from the settings of
+// KDE's own shell package, by name, but those of Hale have another name: the page stayed empty. Plasma does not use
+// the file as long as the shell of Hale runs, so the name can point to the settings that are in use. A file that is
+// there already belongs to the person.
+func wallpapers(d desk) error {
+	path := filepath.Join(d.config, "plasma-org.kde.plasma.desktop-appletsrc")
+	if err := os.MkdirAll(d.config, 0o700); err != nil {
+		return err
+	}
+	if err := os.Symlink("plasma-org.halelinux.desktop-appletsrc", path); err != nil && !os.IsExist(err) {
+		return err
+	}
+	return nil
 }
 
 // gtk4 gives programs made with GTK 4 the colours of Hale, both moods at once, and takes them away when
@@ -78,6 +106,10 @@ func gtk4(d desk, s settings, shared string) error {
 	ours, err := os.ReadFile(filepath.Join(shared, "gtk-4.0/gtk.css"))
 	if err != nil {
 		return err
+	}
+	// A design has its own colours in the same form, with the same first line.
+	if own, err := os.ReadFile(d.own("gtk.css")); err == nil && bytes.HasPrefix(own, []byte(gtk.Mark)) {
+		ours = own
 	}
 	mark, _, _ := bytes.Cut(ours, []byte("\n"))
 	path := filepath.Join(d.config, "gtk-4.0/gtk.css")

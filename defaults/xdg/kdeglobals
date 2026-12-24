@@ -26,7 +26,8 @@ Enable=true
 LookAndFeelPackage=org.halelinux.gece.desktop
 DefaultDarkLookAndFeel=org.halelinux.gece.desktop
 DefaultLightLookAndFeel=org.halelinux.gunduz.desktop
-AutomaticLookAndFeel=true
+# Night stays night. By the clock is a choice, made in the installer or in the settings.
+AutomaticLookAndFeel=false
 AutomaticLookAndFeelOnIdle=true
 widgetStyle=Breeze
 AnimationDurationFactor=1
