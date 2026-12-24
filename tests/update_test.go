@@ -130,3 +130,46 @@ func TestRightsOfFlatpaksFollowAnUpdate(t *testing.T) {
 		})
 	}
 }
+
+// startplasma waits for this script. A program that it calls may be missing or hang, the login goes on, with everything
+// that the script says about the session.
+func TestStartScript(t *testing.T) {
+	data, err := os.ReadFile("../defaults/plasma-env/00-hale.sh")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct{ name, program string }{
+		{"the program is missing", ""},
+		{"it hangs", "#!/bin/sh\necho \"$@\" > \"$HOME/called\"\nexec sleep 60\n"},
+		{"it fails and talks", "#!/bin/sh\necho \"$@\" | tee \"$HOME/called\"\nexit 1\n"},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			home := t.TempDir()
+			script := strings.Replace(string(data), "timeout 5 /usr/libexec/hale/", "timeout 0.3 "+home+"/", 1)
+			write(t, filepath.Join(home, "env.sh"), script)
+			if c.program != "" {
+				write(t, filepath.Join(home, "hale-mood"), c.program)
+				if err := os.Chmod(filepath.Join(home, "hale-mood"), 0o755); err != nil {
+					t.Fatal(err)
+				}
+			}
+			// The same words as in Plasma's plasma-sourceenv.sh.
+			cmd := exec.Command("/bin/sh", "-c", `. "$HOME/env.sh" >/dev/null; env -0`)
+			cmd.Env = []string{"HOME=" + home, "PATH=/usr/bin:/bin"}
+			out, err := cmd.Output()
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, want := range []string{"XDG_CONFIG_DIRS=/etc/hale/xdg:/usr/share/hale/xdg:", "QSG_DISTANCEFIELD_ANTIALIASING=gray\x00"} {
+				if !strings.Contains("\x00"+string(out), "\x00"+want) {
+					t.Errorf("%s is missing in %q", want, out)
+				}
+			}
+			if c.program != "" {
+				if called, _ := os.ReadFile(filepath.Join(home, "called")); string(called) != "looks\n" {
+					t.Errorf("hale-mood was called with %q", called)
+				}
+			}
+		})
+	}
+}

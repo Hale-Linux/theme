@@ -4,6 +4,8 @@
 //
 // systemd starts it at login and when KDE's colours change (hale-mood.path). It looks, writes what is
 // different and ends; nothing stays in memory.
+//
+// "hale-mood looks" is for the moment before Plasma starts, see looks.go.
 package main
 
 import (
@@ -22,15 +24,20 @@ import (
 const shared = "/usr/share/hale"
 
 func main() {
-	if len(os.Args) > 1 {
-		fmt.Fprintln(os.Stderr, "usage: hale-mood")
+	starting := len(os.Args) == 2 && os.Args[1] == "looks"
+	if len(os.Args) > 1 && !starting {
+		fmt.Fprintln(os.Stderr, "usage: hale-mood [looks]")
 		os.Exit(64)
 	}
 	home, err := os.UserHomeDir()
-	if err == nil {
+	d := find(home, os.Getenv)
+	switch {
+	case err != nil:
+	case starting:
+		err = looks(d, filepath.Dir(shared), d.kwriteconfig)
+	default:
 		session := os.Getenv("XDG_RUNTIME_DIR")
 		defer alone(session)()
-		d := find(home, os.Getenv)
 		err = settle(d, func(s settings) error {
 			return errors.Join(terminal(d, s), gtk4(d, s, shared), wallpapers(d), frame(d, s), follow(s, gsettings),
 				redraw(d, s, session, playInKWin))

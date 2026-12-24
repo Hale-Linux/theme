@@ -28,6 +28,10 @@ owner of the computer), `/usr/share/hale/xdg` (this repository), `/etc/xdg`, Fed
 An update brings a new `/usr`, but nothing that was copied out of it. What has to be copied all the same is kept up to
 date, unless a person has changed it:
 
+* Plasma copies the values of a look into `~/.config/kdedefaults` when the look is put on, and reads only them from then on.
+  Before each session `hale-mood looks` takes there what is different in the look now. It leaves a value alone that is not
+  the one Hale brought before, because somebody can put on a part of a look only; the notes about that are in
+  `~/.local/state/hale/look-values`.
 * The rights that all Flatpaks have in common lie in `/var/lib/flatpak/overrides/global`, which is a link into `/usr`.
   `flatpak override` puts a file in its place. Up to 0.2.1 it was a copy; `hale-flatpak.service` turns it into the link.
 
