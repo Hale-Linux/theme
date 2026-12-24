@@ -28,6 +28,10 @@ type Scheme struct {
 	Dark             bool
 
 	Window, View, Button, Selection, Tooltip, Header, HeaderInactive, Complementary Set
+
+	// Frame colours the line around the window in use, and FrameInactive that around the others. Hale has
+	// none; the design of a person can (see the repository design).
+	Frame, FrameInactive *tokens.Color
 }
 
 // Both returns the night and the day scheme.
@@ -199,6 +203,10 @@ IntensityEffect=0
 // and for the paper behind pictures and documents. With contrast 0 they stay next to that colour; more
 // would make them brown by day.
 func (s Scheme) extra() string {
+	frame := ""
+	if s.Frame != nil && s.FrameInactive != nil {
+		frame = "frame=" + s.Frame.CSV() + "\ninactiveFrame=" + s.FrameInactive.CSV() + "\n"
+	}
 	return fmt.Sprintf(`[KDE]
 contrast=0
 frameContrast=%s
@@ -210,7 +218,7 @@ activeForeground=%s
 inactiveBackground=%s
 inactiveBlend=%s
 inactiveForeground=%s
-`, tokens.Number(FrameContrast),
+%s`, tokens.Number(FrameContrast),
 		s.Header.Background.CSV(), s.Header.Background.CSV(), s.Header.Text.CSV(),
-		s.HeaderInactive.Background.CSV(), s.HeaderInactive.Background.CSV(), s.HeaderInactive.Text.CSV())
+		s.HeaderInactive.Background.CSV(), s.HeaderInactive.Background.CSV(), s.HeaderInactive.Text.CSV(), frame)
 }
