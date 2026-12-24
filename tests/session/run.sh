@@ -28,7 +28,7 @@ work=$(mktemp -d)
 trap 'rm -r "$work"' EXIT
 mkdir -p "$out" "$work/mood" "$work/tests/bin"
 out=$(realpath "$out")
-cp -r "$here/prepare.sh" "$here/scenes" "$here/pam-slow" "$here/systemctl" "$work/tests/"
+cp -r "$here/prepare.sh" "$here/scenes" "$here/pam-slow" "$work/tests/"
 (cd "$here/../.." && CGO_ENABLED=0 go build -o "$work/tests/bin/" ./tests/hands ./tests/props)
 chmod -R a+rX "$work"
 
@@ -46,7 +46,7 @@ fi
 export HALE_XDG=/mood:/usr/share/hale/xdg:/etc/xdg:/usr/share/kde-settings/kde-profile/default/xdg
 
 session=(-r "$HALE_TREE" -d 3 -b "$work/mood:/mood" -b "$work/tests:/tests"
-    -b "$work/tests/pam-slow:/etc/pam.d/kde" -b "$work/tests/systemctl:/usr/bin/systemctl")
+    -b "$work/tests/pam-slow:/etc/pam.d/kde")
 # What the session's manager would hand to every program.
 while IFS= read -r line; do
     session+=(-e "$line")
