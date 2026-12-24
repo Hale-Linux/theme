@@ -92,9 +92,14 @@ Item {
         say(Look.say("Parola doğru değil", "Wrong password"), true);
     }
 
+    // The greeter tells about its question before it can take the answer, so what was kept is sent a moment later.
     function asks(): void {
         door.asked = true;
-        if (door.held !== "") {
+        Qt.callLater(door.sendHeld);
+    }
+
+    function sendHeld(): void {
+        if (door.asked && door.held !== "") {
             const held = door.held;
             door.held = "";
             door.asked = false;
