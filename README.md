@@ -73,3 +73,7 @@ fails when a log names one of our files:
 
 The pictures in the look-and-feel packages come from the scenes `previews` (1920x1080 as `fullscreenpreview.jpg`,
 600x337 as `preview.png`) and `splash` (its middle, `splash.png`).
+
+## Licence
+
+GPL-3.0-or-later, see `LICENSE`.
