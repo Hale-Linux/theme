@@ -14,6 +14,15 @@ long=$(find . -path ./build -prune -o -type f \( -name '*.qml' -o -name '*.js' -
 [[ -z $long ]] || { echo "$long" >&2; exit 1; }
 
 run=${HALE_RUN:-} root=${HALE_ROOT:-$PWD}
+
+# The toolbar of Dolphin is a copy, so it has to be looked at again when Dolphin changes.
+ours=$(sed -n 's/.*from Dolphin \([0-9.]*\) with.*/\1/p' defaults/kxmlgui5/dolphin/dolphinui.rc)
+[[ -n $ours ]] || { echo "dolphinui.rc does not say which Dolphin it was made for" >&2; exit 1; }
+theirs=$($run bash -c 'rpm -q --qf "%{VERSION}" dolphin 2>/dev/null || true' | tail -1)
+if [[ $theirs == [0-9]* && $theirs != "$ours" ]]; then
+    echo "note: dolphinui.rc is from Dolphin $ours, the tree has $theirs; compare the toolbars" >&2
+fi
+
 lint=$($run bash -c 'for p in /t/usr/lib64/qt6/bin/qmllint /t/usr/bin/qmllint-qt6 /usr/lib64/qt6/bin/qmllint /usr/lib/qt6/bin/qmllint; do [ -x $p ] && echo $p && break; done; true')
 if [[ -z $lint ]]; then
     echo "qmllint is missing: the QML files were NOT checked" >&2

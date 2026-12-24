@@ -18,9 +18,6 @@ ShowPopupsInDndMode=true
 [Applications][org.kde.klipper]
 ShowInHistory=false
 
-[Applications][org.kde.drkonqi]
-ShowInHistory=false
-
 [Applications][@other]
 ShowInHistory=false
 ShowBadges=false
