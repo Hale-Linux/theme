@@ -16,6 +16,10 @@ import (
 // words must stay as they are.
 const Mark = "/* Hale's colours for GTK 4, put here by hale-mood. Remove this line to keep a file of your own. */"
 
+// Import is the line that KDE adds to the same file. The theme "Breeze" for GTK 4 takes its colours from
+// there, so it belongs in the file in any case.
+const Import = "@import 'colors.css';"
+
 // Pair is a colour and what is written on it.
 type Pair struct {
 	Name     string
@@ -41,6 +45,7 @@ func CSS(t *tokens.Tokens) []byte {
 	// Without these conditions an old GTK, which does not know them, would mix the moods. So it reads none.
 	mood(&b, "dark", t, t.Moods.Night)
 	mood(&b, "light", t, t.Moods.Day)
+	fmt.Fprintf(&b, "\n%s\n", Import)
 	return []byte(b.String())
 }
 

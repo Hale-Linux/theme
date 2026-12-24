@@ -13,6 +13,8 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/Hale-Linux/theme/tools/gtk"
 )
 
 // shared is where Hale keeps its own data.
@@ -82,8 +84,10 @@ func gtk4(d desk, s settings, shared string) error {
 	old, err := os.ReadFile(path)
 	switch {
 	case err == nil:
-		if first, _, _ := bytes.Cut(old, []byte("\n")); !bytes.Equal(first, mark) {
-			return nil // a file of the person
+		// KDE puts the import into every gtk.css, so a file with nothing else is not one of the person.
+		first, _, _ := bytes.Cut(old, []byte("\n"))
+		if !bytes.Equal(first, mark) && string(bytes.TrimSpace(old)) != gtk.Import {
+			return nil
 		}
 	case !os.IsNotExist(err):
 		return err
@@ -91,15 +95,15 @@ func gtk4(d desk, s settings, shared string) error {
 		return nil
 	}
 	if !s.hale() {
-		ours = append(bytes.Clone(mark), '\n')
+		ours = fmt.Appendf(nil, "%s\n%s\n", mark, gtk.Import)
 	}
 	return replace(path, ours)
 }
 
 // replace writes the file in one step, and only if its content changes: the terminal reloads on
-// every write.
+// every write. KDE cuts the empty end of gtk.css, which is no change.
 func replace(path string, data []byte) error {
-	if old, err := os.ReadFile(path); err == nil && bytes.Equal(old, data) {
+	if old, err := os.ReadFile(path); err == nil && bytes.Equal(bytes.TrimSpace(old), bytes.TrimSpace(data)) {
 		return nil
 	}
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {

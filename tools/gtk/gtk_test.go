@@ -43,7 +43,8 @@ func TestBothMoodsApart(t *testing.T) {
 	if len(parts) != 3 || !strings.HasPrefix(parts[1], "dark)") || !strings.HasPrefix(parts[2], "light)") {
 		t.Fatal("there have to be a dark and a light part")
 	}
-	if strings.Contains(parts[0], "{") {
+	parts[2], _, _ = strings.Cut(parts[2], "\n"+Import)
+	if strings.Contains(parts[0], "{") || !strings.HasSuffix(css, "}\n\n"+Import+"\n") {
 		t.Error("something stands outside of the two parts")
 	}
 	names := regexp.MustCompile(`(?m)^    (--[a-z-]+): (#[0-9a-f]{6}|rgba\([0-9., ]+\)|\d+px);$`)

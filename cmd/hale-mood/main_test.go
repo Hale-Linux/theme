@@ -11,7 +11,7 @@ const (
 	night = "[General]\nColorScheme=HaleGece\n\n[Colors:Window]\nBackgroundNormal=37,40,45\n"
 	day   = "[General]\nColorScheme=HaleGunduz\n\n[Colors:View]\nBackgroundNormal=1,1,1\n\n[Colors:Window][$i]\nBackgroundAlternate=1,1,1\nBackgroundNormal[$d]=#faf7f2\n"
 	other = "[General]\nColorScheme=BreezeLight\n\n[Colors:Window]\nBackgroundNormal=239,240,241\n"
-	css   = "/* mark */\n@media x {}\n"
+	css   = "/* mark */\n@media x {}\n@import 'colors.css';\n"
 )
 
 func put(t *testing.T, path, text string) {
@@ -78,8 +78,10 @@ func TestGTK(t *testing.T) {
 		{"new account", night, "", css},
 		{"an older file of ours", day, "/* mark */\nold\n", css},
 		{"a file of the person stays", night, own, own},
+		{"a file made by KDE alone", night, "\n@import 'colors.css';", css},
+		{"KDE cut the end of ours", night, strings.TrimSpace(css), strings.TrimSpace(css)},
 		{"other colours, no file", other, "", ""},
-		{"other colours take ours away", other, css, "/* mark */\n"},
+		{"other colours take ours away", other, css, "/* mark */\n@import 'colors.css';\n"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			home, shared := t.TempDir(), t.TempDir()
