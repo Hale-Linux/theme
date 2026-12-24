@@ -4,10 +4,11 @@ package style
 
 func flat(l ...Layer) Frame { return Frame{Corner: 6, Center: 6, Layers: l} }
 
+// button is a quiet block. It has no outline: a box around a word is a key of the keyboard.
 func button(d *Doc) {
-	d.Frame("normal-", flat(Layer{Paint: block, Radius: radius}, Layer{Paint: Paint{"Text", 0.16}, Radius: radius, Ring: 1}))
+	d.Frame("normal-", flat(Layer{Paint: block, Radius: radius}))
 	d.Frame("mask-normal-", flat(Layer{Paint: ink, Radius: radius}))
-	d.Frame("hover-", flat(Layer{Paint: block, Radius: radius}, Layer{Paint: Paint{"Text", 0.16}, Radius: radius, Ring: 1}))
+	d.Frame("hover-", flat(Layer{Paint: block, Radius: radius}))
 	d.Frame("pressed-", flat(Layer{Paint: chosen, Radius: radius}, Layer{Paint: Paint{"ViewFocus", 0.6}, Radius: radius, Ring: 1}))
 	d.Frame("toolbutton-hover-", flat(Layer{Paint: block, Radius: radius}))
 	d.Frame("toolbutton-pressed-", flat(Layer{Paint: blockMid, Radius: radius}))
@@ -72,10 +73,10 @@ func menuItem(d *Doc) {
 	}
 }
 
-// tabs: the chosen word is underlined.
+// tabs: the chosen word is underlined, wherever the tabs are. The tray marks its open sheet with "south".
 func tabs(d *Doc) {
 	for _, t := range []struct{ prefix, side string }{
-		{"north-", "bottom"}, {"south-", "top"}, {"west-", "right"}, {"east-", "left"},
+		{"north-", "bottom"}, {"south-", "bottom"}, {"west-", "right"}, {"east-", "left"},
 	} {
 		p := t.prefix + "active-tab-"
 		d.Frame(p, Frame{Corner: 6, Center: 6, Layers: []Layer{{Paint: clear}, {Paint: focus, Side: t.side, Width: 3}}})
