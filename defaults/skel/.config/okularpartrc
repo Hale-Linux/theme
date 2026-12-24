@@ -1,4 +1,0 @@
-# Okular opens a document with the page alone; F7 shows the pages, the contents and the notes beside it.
-# It asks for this file by its full name in the home directory, so defaults of the system never reach it.
-[Main View]
-ShowLeftPanel=false

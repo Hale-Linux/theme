@@ -1,3 +1,7 @@
+[General]
+# A document opens with the page alone; F7 shows the pages, the contents and the notes beside it.
+ShowSidebar=false
+
 [MainWindow]
 MenuBar=Disabled
 ToolBarsMovable=Disabled
