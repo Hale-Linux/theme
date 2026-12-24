@@ -57,8 +57,8 @@ Item {
             root.awake = false;
         }
     }
-    Timer { // the greeter ends a conversation that nobody asks for
-        interval: 1000
+    Timer { // the greeter ends a conversation that nobody asks for, and after waking it needs a moment to begin one
+        interval: Door.asked ? 1000 : 250
         repeat: true
         running: root.awake && !authenticator.unlocked
         onTriggered: authenticator.startAuthenticating()

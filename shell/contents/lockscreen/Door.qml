@@ -123,6 +123,13 @@ Item {
             door.told = false;
             authenticator.startAuthenticating();
         }
+        // The conversation is over, also when a dozing screen or another method ended it. The greeter drops its
+        // question without a word, so an answer given now has to wait for the next one.
+        function onStateChanged(): void {
+            if (authenticator.state === ScreenLocker.Authenticators.Idle) {
+                door.asked = false;
+            }
+        }
         function onSucceeded(): void {
             authenticator.stopAuthenticating();
             if (authenticator.hadPrompt || !door.secret) {
@@ -162,6 +169,15 @@ Item {
         onAboutToSuspend: door.forget()
     }
 
+    Timer { // nobody answers: a ring that never stops turning would be worse than typing again
+        interval: 12000
+        running: door.checking
+        onTriggered: {
+            authenticator.stopAuthenticating();
+            door.forget();
+            door.say(Look.say("Olmadı, bir daha dene", "That did not work, try again"), true);
+        }
+    }
     Timer {
         id: mend
         interval: 1400
