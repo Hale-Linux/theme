@@ -108,7 +108,7 @@ func TestPlacesSurviveBeingWritten(t *testing.T) {
 // KConfig silently takes the last of two equal keys and ignores what it does not understand.
 func TestSettings(t *testing.T) {
 	files, err := filepath.Glob("../defaults/xdg/*")
-	for _, others := range []string{"../lookandfeel/*/contents/defaults", "../defaults/skel/.local/state/*"} {
+	for _, others := range []string{"../lookandfeel/*/contents/defaults", "../defaults/skel/.local/state/*", "../defaults/skel/.config/*"} {
 		more, _ := filepath.Glob(others)
 		files = append(files, more...)
 	}

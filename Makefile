@@ -44,7 +44,7 @@ check: build
 	go test ./...
 	tests/lint.sh
 	@# HALE_TREE is an unpacked system with Plasma, seen from here.
-	if [ -n "$(HALE_TREE)" ]; then go run ./tests/keys $(HALE_TREE) $$(find defaults/xdg -type f); fi
+	if [ -n "$(HALE_TREE)" ]; then go run ./tests/keys $(HALE_TREE) $$(find defaults/xdg defaults/skel/.config -type f); fi
 
 install: build
 	install -d $(DESTDIR)$(PREFIX) $(DESTDIR)/etc
