@@ -23,7 +23,10 @@ build: generate
 	install -D -m644 defaults/kxmlgui5/dolphin/dolphinui.rc $(SHARE)/kxmlgui5/dolphin/dolphinui.rc
 	install -d $(OUT)/usr/libexec/hale
 	CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o $(OUT)/usr/libexec/hale/hale-mood ./cmd/hale-mood
-	install -D -m644 -t $(OUT)/usr/lib/systemd/user defaults/systemd/hale-mood.path defaults/systemd/hale-mood.service
+	install -D -m644 -t $(OUT)/usr/lib/systemd/user defaults/systemd/hale-*
+	@# Linked here for the same reason as hale-flatpak.service below.
+	install -d $(OUT)/usr/lib/systemd/user/plasma-core.target.wants
+	ln -s ../hale-instructions.service $(OUT)/usr/lib/systemd/user/plasma-core.target.wants/hale-instructions.service
 	install -D -m644 -t $(OUT)/usr/lib/systemd/user/plasma-ksplash.service.d defaults/systemd/plasma-ksplash.service.d/hale.conf
 	install -D -m644 defaults/fontconfig/09-hale-text.conf $(SHARE)/fontconfig/conf.avail/09-hale-text.conf
 	install -d $(OUT)/etc/fonts/conf.d

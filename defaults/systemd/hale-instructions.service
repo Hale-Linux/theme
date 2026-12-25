@@ -1,0 +1,13 @@
+[Unit]
+Description=Carry out what a new version of KDE's programs changes in the settings of a person
+# Some of it asks the window manager about shortcuts. The rest of Plasma then reads settings that are ready.
+After=plasma-kwin_wayland.service
+Before=plasma-ksmserver.service plasma-kded6.service plasma-plasmashell.service
+# The desktop does not wait any longer than this, the start of the window manager included. What is still at work then goes
+# on, and KDE ends it after a minute.
+JobRunningTimeoutSec=10s
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/hale/hale-mood instructions
+Slice=session.slice

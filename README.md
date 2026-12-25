@@ -14,7 +14,7 @@ offers. No packaged file is changed.
 | `defaults/skel/` | `/etc/skel` | what KDE only reads from the home directory: places, views, sizes; a change reaches new people only |
 | `defaults/kxmlgui5/` | `/usr/share/kxmlgui5` | Dolphin's toolbar, a copy; `make check` says when Dolphin has changed |
 | `defaults/fontconfig`, `flatpak` | `/etc/fonts`, `/usr/share/hale/flatpak` | smooth text without coloured edges, colours for Flatpaks |
-| `cmd/hale-mood` | `/usr/libexec/hale/hale-mood` | tells the terminal, GTK 4 and the setting `color-scheme` of GNOME about day and night (KDE sets that one too, sometimes a step late), with the colours of the person's design if there is one, colours the line around windows and makes every window take it over at once, and lets the page for wallpapers find those of Hale; two user units start it |
+| `cmd/hale-mood` | `/usr/libexec/hale/hale-mood` | tells the terminal, GTK 4 and the setting `color-scheme` of GNOME about day and night (KDE sets that one too, sometimes a step late), with the colours of the person's design if there is one, colours the line around windows and makes every window take it over at once, and lets the page for wallpapers find those of Hale; two user units start it, a third one for the instructions below |
 
 Colours, sizes and the ring are defined in the brand repository. `tools/tokens/tokens.json` is a copy;
 `make check` compares the two when the repositories lie side by side.
@@ -35,6 +35,12 @@ date, unless a person has changed it:
 * KDE keeps a list of all applications in `~/.cache` and sees by the dates of files whether it is still right. In an
   installed Hale everything in `/usr` is from 1970. So `hale-mood looks` throws the list away before the first session of
   another version, and KDE makes a new one; the version is noted in `~/.local/state/hale/release`.
+* When a new version of Plasma or of a program needs other settings, it brings an instruction for that, a file in
+  `/usr/share/kconf_update`. KDE looks for new ones by the dates of these files too, so it never finds any. Hence
+  `hale-instructions.service` compares their Ids with KDE's own notes in `~/.config/kconf_updaterc` at every login, and
+  gives KDE the files that have new ones. That is after the start of the window manager, which some instructions ask about
+  shortcuts, and before the rest of Plasma, which waits 10 seconds at most. What 0.2 to 0.2.2 had counts as done, see
+  `cmd/hale-mood/first/kconf_updaterc`, and for somebody new everything does.
 * The rights that all Flatpaks have in common lie in `/var/lib/flatpak/overrides/global`, which is a link into `/usr`.
   `flatpak override` puts a file in its place. Up to 0.2.1 it was a copy; `hale-flatpak.service` turns it into the link.
 
