@@ -11,7 +11,8 @@ import (
 	"strings"
 )
 
-// first has the values of the two looks as they were up to 0.2.1, which left no note of what it had brought.
+// first has the values of the two looks as they were up to 0.2.1, which left no note of what it had brought, and KDE's
+// instructions up to 0.2.2, see instructions.go.
 //
 //go:embed first
 var first embed.FS
