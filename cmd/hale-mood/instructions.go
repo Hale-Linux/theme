@@ -32,16 +32,16 @@ func instructions(d desk, dir string, kde func(files ...string) error) error {
 	files, _ := filepath.Glob(filepath.Join(dir, "*.upd"))
 	for _, file := range files {
 		at := [2]string{filepath.Base(file), "done"}
-		ids := list(cmp.Or(notes[at], old[at]))
-		known[at[0]] = ids
+		done := cmp.Or(notes[at], old[at])
+		ids := []string{done}
 		text, _ := os.ReadFile(file)
 		for line := range strings.Lines(string(text)) {
-			if id, ok := strings.CutPrefix(strings.TrimSpace(line), "Id="); ok && !slices.Contains(ids, id) {
-				ids = append(ids, id)
+			if id, ok := strings.CutPrefix(strings.TrimSpace(line), "Id="); ok {
+				ids = append(ids, inNotes.Replace(strings.TrimSpace(id)))
 			}
 		}
-		all[at[0]] = ids
-		if len(ids) > len(known[at[0]]) {
+		known[at[0]], all[at[0]] = []string{done}, ids
+		if add(done, ids) != done {
 			changed = append(changed, file)
 		}
 	}
@@ -60,6 +60,19 @@ func instructions(d desk, dir string, kde func(files ...string) error) error {
 // mark is what KDE writes into its notes at the first login.
 var mark = [2]string{"", "updateInfoAdded"}
 
+// inNotes writes an Id as KDE does in its notes. What is not found again there would be carried out at every login.
+var inNotes = strings.NewReplacer(`\`, `\\\\`, `,`, `\\,`)
+
+// add returns a list of KDE's notes with the Ids that it does not have yet.
+func add(done string, ids []string) string {
+	for _, id := range ids {
+		if id != "" && !strings.Contains(","+done+",", ","+id+",") {
+			done = strings.TrimPrefix(done+","+id, ",")
+		}
+	}
+	return done
+}
+
 // note adds to KDE's notes what has been done of each file. For KDE a group that stands there twice is one.
 func note(path string, done map[string][]string) error {
 	data, err := os.ReadFile(path)
@@ -71,16 +84,12 @@ func note(path string, done map[string][]string) error {
 		data = append([]byte(mark[1]+"=true\n"), data...)
 	}
 	for _, file := range slices.Sorted(maps.Keys(done)) {
-		had := list(notes[[2]string{file, "done"}])
-		if slices.ContainsFunc(done[file], func(id string) bool { return !slices.Contains(had, id) }) {
-			data = fmt.Appendf(data, "\n[%s]\ndone=%s\n", file, strings.Join(done[file], ","))
+		had := notes[[2]string{file, "done"}]
+		if now := add(had, done[file]); now != had {
+			data = fmt.Appendf(data, "\n[%s]\ndone=%s\n", file, now)
 		}
 	}
 	return replace(path, data)
-}
-
-func list(s string) []string {
-	return strings.FieldsFunc(s, func(r rune) bool { return r == ',' })
 }
 
 // kconfUpdate gives files to KDE's own program. Some instructions ask the window manager about shortcuts, and systemd

@@ -55,19 +55,21 @@ func (p *guest) kde(files ...string) error {
 	if p.fails != nil {
 		return p.fails
 	}
+	written := strings.NewReplacer(`\`, `\\\\`, `,`, `\\,`)
 	for _, file := range files {
 		text := get(p.t, p.notes)
 		at := [2]string{filepath.Base(file), "done"}
-		done := strings.Split(entries([]byte(text))[at], ",")
+		done := entries([]byte(text))[at]
 		for line := range strings.Lines(get(p.t, file)) {
-			if id, ok := strings.CutPrefix(strings.TrimSpace(line), "Id="); ok && !slices.Contains(done, id) {
+			id, ok := strings.CutPrefix(strings.TrimSpace(line), "Id=")
+			if ok && (id == "" || !strings.Contains(","+done+",", ","+written.Replace(id)+",")) {
 				p.did = append(p.did, id)
 				if !strings.Contains(id, "hangs") {
-					done = append(done, id)
+					done = strings.Trim(done+","+written.Replace(id), ",")
 				}
 			}
 		}
-		put(p.t, p.notes, fmt.Sprintf("%s\n[%s]\ndone=%s\nmtime=0\n", text, at[0], strings.Trim(strings.Join(done, ","), ",")))
+		put(p.t, p.notes, fmt.Sprintf("%s\n[%s]\ndone=%s\nmtime=0\n", text, at[0], done))
 	}
 	return nil
 }
@@ -125,6 +127,22 @@ func TestInstructionThatHangs(t *testing.T) {
 	p := comes(t, upTo022)
 	p.login("the first time", next, "hangs", "kwin-6.9")
 	p.login("the second time", next)
+}
+
+// KDE writes some characters of an Id into its notes in a way of its own, and never notes an empty one.
+func TestInstructionsWithStrangeIds(t *testing.T) {
+	next := version(t, map[string][]string{"empty.upd": {""}, "space.upd": {" e"}})
+	strange := filepath.Join(next, "strange.upd")
+	put(t, strange, "Version=6\nId=a,b\nId=c\\d\nId=hangs, too\n")
+	p, q := comes(t, upTo022), comes(t)
+	p.login("the first time", next, " e", "a,b", `c\d`, "hangs, too")
+	p.login("the second time", next)
+	q.login("somebody new", next)
+	q.login("the second login", next)
+
+	put(t, strange, get(t, strange)+"Id=a\n")
+	p.login("one more in the same file", next, "a")
+	q.login("one more in the same file, for somebody new", next, "a")
 }
 
 func TestInstructionsWithoutKDE(t *testing.T) {
