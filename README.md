@@ -32,6 +32,9 @@ date, unless a person has changed it:
   Before each session `hale-mood looks` takes there what is different in the look now. It leaves a value alone that is not
   the one Hale brought before, because somebody can put on a part of a look only; the notes about that are in
   `~/.local/state/hale/look-values`.
+* KDE keeps a list of all applications in `~/.cache` and sees by the dates of files whether it is still right. In an
+  installed Hale everything in `/usr` is from 1970. So `hale-mood looks` throws the list away before the first session of
+  another version, and KDE makes a new one; the version is noted in `~/.local/state/hale/release`.
 * The rights that all Flatpaks have in common lie in `/var/lib/flatpak/overrides/global`, which is a link into `/usr`.
   `flatpak override` puts a file in its place. Up to 0.2.1 it was a copy; `hale-flatpak.service` turns it into the link.
 

@@ -5,7 +5,7 @@
 // systemd starts it at login and when KDE's colours change (hale-mood.path). It looks, writes what is
 // different and ends; nothing stays in memory.
 //
-// "hale-mood looks" is for the moment before Plasma starts, see looks.go.
+// "hale-mood looks" is for the moment before Plasma starts, see looks.go and applications.go.
 package main
 
 import (
@@ -34,7 +34,7 @@ func main() {
 	switch {
 	case err != nil:
 	case starting:
-		err = looks(d, filepath.Dir(shared), d.kwriteconfig)
+		err = errors.Join(looks(d, filepath.Dir(shared), d.kwriteconfig), applications(d, "/usr/lib/os-release"))
 	default:
 		session := os.Getenv("XDG_RUNTIME_DIR")
 		defer alone(session)()
@@ -82,7 +82,7 @@ func alone(dir string) (done func()) {
 // desk is where the settings of one person lie.
 type desk struct {
 	home, config string
-	data         string
+	data, cache  string
 	settings     []string // the files that can hold KDE's colours, the strongest first
 }
 
@@ -93,6 +93,9 @@ func find(home string, env func(string) string) desk {
 	}
 	if d.data = env("XDG_DATA_HOME"); !filepath.IsAbs(d.data) {
 		d.data = filepath.Join(home, ".local/share")
+	}
+	if d.cache = env("XDG_CACHE_HOME"); !filepath.IsAbs(d.cache) {
+		d.cache = filepath.Join(home, ".cache")
 	}
 	// The second is where Plasma keeps what a look-and-feel brings along.
 	dirs := []string{d.config, filepath.Join(d.config, "kdedefaults")}
